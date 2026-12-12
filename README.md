@@ -50,7 +50,16 @@ litemotion/
 ├── validators/
 │   ├── validate_script.py               # Hard validator for narration lines JSON
 │   └── validate_storyboard.py           # Hard validator for storyboard spec JSON
+├── skills/                              # Ready-to-use AI Agent Skills (Claude Code / Codex / Cursor)
 └── examples/hello-litemotion/           # Minimal 2-station cameraRig demo
+```
+
+## AI Agent Skills
+
+LiteMotion ships with 6 slimmed, engineering-hardened Skills in [`skills/`](./skills/README.md) (`litemotion-director`, `litemotion-scriptwriter`, `litemotion-storyboard`, `litemotion-layout`, `litemotion-motion`, `litemotion-qa`), each under 60 lines with CLI validator gates and independent blind-review protocols:
+
+```bash
+cp -R skills/litemotion-* /path/to/your-project/.agents/skills/
 ```
 
 ## Authoring a Scene
