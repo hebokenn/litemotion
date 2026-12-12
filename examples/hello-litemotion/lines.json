@@ -1,0 +1,53 @@
+[
+  {
+    "id": "hello_sc01_01",
+    "episode_id": "HELLO",
+    "scene_id": "SC01",
+    "scene_archetype": "logic_mechanism",
+    "role": "narrator",
+    "speaker_id": "narrator",
+    "speaker_label": "Narrator",
+    "text": "欢迎体验 LiteMotion：一个面向 AI 编程助手的零构建动态视频引擎，写完单个脚本一秒生成交互预览。",
+    "caption_chunks": [
+      "欢迎体验 LiteMotion 零构建视频引擎，",
+      "写完单个脚本一秒生成交互预览。"
+    ],
+    "visual_intent": "展示零构建与单文件预览两大核心特性",
+    "emphasis_words": ["LiteMotion", "零构建", "一秒生成"],
+    "clear_stage_at_end": false
+  },
+  {
+    "id": "hello_sc01_02",
+    "episode_id": "HELLO",
+    "scene_id": "SC01",
+    "scene_archetype": "logic_mechanism",
+    "role": "narrator",
+    "speaker_id": "narrator",
+    "speaker_label": "Narrator",
+    "text": "用词级卡点绑定旁白关键词，配合连续摄影机运镜与矢量光轨，彻底告别僵硬的卡片幻灯片。",
+    "caption_chunks": [
+      "词级卡点绑定旁白关键词，",
+      "连续运镜与矢量光轨告别僵硬幻灯片。"
+    ],
+    "visual_intent": "摄影机右移至第二站，按词点亮三项架构支柱",
+    "emphasis_words": ["词级卡点", "连续摄影机", "矢量光轨"],
+    "clear_stage_at_end": false
+  },
+  {
+    "id": "hello_sc01_03",
+    "episode_id": "HELLO",
+    "scene_id": "SC01",
+    "scene_archetype": "logic_mechanism",
+    "role": "narrator",
+    "speaker_id": "narrator",
+    "speaker_label": "Narrator",
+    "text": "最后通过脚本门禁与 1080p 自动视觉质检，让每一帧都稳定可控、开箱即用。",
+    "caption_chunks": [
+      "脚本门禁配合 1080p 自动质检，",
+      "让每一帧稳定可控、开箱即用。"
+    ],
+    "visual_intent": "底部质检总线连通并盖章确认，尾拍优雅清场",
+    "emphasis_words": ["脚本门禁", "自动视觉质检", "开箱即用"],
+    "clear_stage_at_end": true
+  }
+]

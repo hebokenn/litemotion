@@ -1,0 +1,11 @@
+{
+  "schema": "litemotion-visual-bible/1",
+  "theme": "light",
+  "canvas_bg": "#F4F6FA",
+  "ink_primary": "#0F172A",
+  "ink_secondary": "#475569",
+  "accent_primary": "#2563EB",
+  "accent_success": "#059669",
+  "accent_warning": "#D97706",
+  "style_preset": "editorial-print"
+}

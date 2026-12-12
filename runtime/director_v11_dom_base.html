@@ -1,0 +1,1717 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>__EP_TITLE__ · v2.1.0 HTML/SVG/3D Unified Action Director</title>
+<style>
+  :root {
+    --canvas: #F3F6FB;
+    --surface: #FFFFFF;
+    --surface-soft: rgba(255, 255, 255, 0.72);
+    --ink: #182238;
+    --muted: #4D5B76;
+    --faint: #8491A8;
+    --accent: #1F49A3;
+    --accent-soft: #E5EDFA;
+    --secondary: #982B5B;
+    --secondary-soft: #FBEBF1;
+    --ok: #1D7A58;
+    --ok-soft: #E5F5EE;
+    --error: #B32642;
+    --error-soft: #FCEBEF;
+    --gold: #C97D20;
+    --gold-soft: #FCF3E6;
+    --line: #DAE3F0;
+    --line-strong: #BCC9DE;
+    --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Georgia", serif;
+    --font-mono: "SF Mono", "Menlo", "Monaco", monospace;
+    --font-display: var(--font-sans);
+    --font-num: "SF Pro Display", "Helvetica Neue", "PingFang SC", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: var(--canvas); color: var(--ink);
+    font-family: var(--font-sans); -webkit-font-smoothing: antialiased;
+  }
+  .layer {
+    position: absolute; inset: 0; width: 1920px; height: 1080px;
+  }
+  #store-canvas { z-index: 1; display: none; }
+
+  .dom-stage-layer {
+    padding: 52px 72px 150px 72px;
+    display: flex; flex-direction: column;
+    color: var(--ink);
+    background: var(--stage-light-bg, var(--canvas));
+    overflow: hidden;
+    will-change: transform, opacity, clip-path;
+  }
+  .dom-stage-layer.progress-bar-on {
+    padding-bottom: 198px;
+  }
+  .dom-stage-layer.stage-theater {
+    padding: 54px 52px 146px 52px;
+  }
+  .dom-stage-layer.stage-theater.progress-bar-on {
+    padding-bottom: 194px;
+  }
+  .dom-stage-layer.bridge-transparent-bg {
+    background: transparent !important;
+  }
+  .dom-stage-layer.bridge-transparent-bg::before {
+    display: none !important;
+  }
+  /* 8 True Visual Rendering Media (v2.1.0: Deep Style Medium Engine + Tone Protection) */
+  .dom-stage-layer::before {
+    content: "";
+    position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  }
+  .dom-stage-layer [data-wm-tone="ok"],
+  .dom-stage-layer [data-wm-tone="pass"] { color: var(--ok, #1D7A58) !important; }
+  .dom-stage-layer [data-wm-tone="bad"],
+  .dom-stage-layer [data-wm-tone="block"] { color: var(--error, #B32642) !important; }
+  .dom-stage-layer [data-wm-tone="warn"],
+  .dom-stage-layer [data-wm-tone="review"] { color: var(--gold, #C97D20) !important; }
+  /* 1) Hand-Drawn Sketchbook (素描纸纹 + 笔迹抖动 + 铅笔投影 + 手绘 SVG 线条) */
+  .dom-stage-layer[data-style-preset="hand-drawn"],
+  .dom-stage-layer[data-style-base="hand-drawn"] {
+    --font-display: var(--font-sans);
+    --wm-radius: 6px;
+    --wm-pill-radius: 999px;
+  }
+  .dom-stage-layer[data-style-preset="hand-drawn"]::before,
+  .dom-stage-layer[data-style-base="hand-drawn"]::before {
+    background:
+      linear-gradient(180deg, rgba(180, 148, 96, 0.08) 0%, transparent 18%, transparent 82%, rgba(180, 148, 96, 0.10) 100%),
+      repeating-linear-gradient(0deg, transparent 0 39px, rgba(34, 30, 26, 0.045) 39px 40px);
+  }
+  .dom-stage-layer[data-style-preset="hand-drawn"]::after,
+  .dom-stage-layer[data-style-base="hand-drawn"]::after {
+    content: "";
+    position: absolute; inset: 0; pointer-events: none; z-index: 9;
+    opacity: 0.13;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.95'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    border: 14px solid rgba(34, 30, 26, 0.06);
+  }
+  .dom-stage-layer[data-style-preset="hand-drawn"] .wm-node-card,
+  .dom-stage-layer[data-style-preset="hand-drawn"] .wm-edge-label,
+  .dom-stage-layer[data-style-preset="hand-drawn"] .wm-hscroll-panel,
+  .dom-stage-layer[data-style-preset="hand-drawn"] [data-wm-surface]:not([data-wm-rig="uiWalkthrough"]),
+  .dom-stage-layer[data-style-base="hand-drawn"] .wm-node-card,
+  .dom-stage-layer[data-style-base="hand-drawn"] .wm-edge-label,
+  .dom-stage-layer[data-style-base="hand-drawn"] .wm-hscroll-panel,
+  .dom-stage-layer[data-style-base="hand-drawn"] [data-wm-surface]:not([data-wm-rig="uiWalkthrough"]) {
+    background: #FFFDF7 !important;
+    color: #221E1A !important;
+    border: 2.2px solid #221E1A !important;
+    border-radius: 6px !important;
+    box-shadow: 5px 5px 0 rgba(34, 30, 26, 0.20) !important;
+  }
+  .dom-stage-layer[data-style-preset="hand-drawn"] .wm-waterfall svg,
+  .dom-stage-layer[data-style-preset="hand-drawn"] .wm-trend-chart svg,
+  .dom-stage-layer[data-style-preset="hand-drawn"] .wm-conveyor-gate svg,
+  .dom-stage-layer[data-style-preset="hand-drawn"] .wm-balance-ledger svg,
+  .dom-stage-layer[data-style-preset="hand-drawn"] .wm-money-pipe svg,
+  .dom-stage-layer[data-style-preset="hand-drawn"] .wm-relay-track svg,
+  .dom-stage-layer[data-style-preset="hand-drawn"] .wm-radar-zones svg,
+  .dom-stage-layer[data-style-base="hand-drawn"] .wm-waterfall svg,
+  .dom-stage-layer[data-style-base="hand-drawn"] .wm-trend-chart svg,
+  .dom-stage-layer[data-style-base="hand-drawn"] .wm-conveyor-gate svg,
+  .dom-stage-layer[data-style-base="hand-drawn"] .wm-balance-ledger svg,
+  .dom-stage-layer[data-style-base="hand-drawn"] .wm-money-pipe svg,
+  .dom-stage-layer[data-style-base="hand-drawn"] .wm-relay-track svg,
+  .dom-stage-layer[data-style-base="hand-drawn"] .wm-radar-zones svg {
+    filter: url(#kg-sketch-ink);
+  }
+  /* 2) Apple Liquid Glass (流动光学光场 + 真实液态毛玻璃折射透镜) */
+  .dom-stage-layer[data-style-preset="apple-liquid-glass"],
+  .dom-stage-layer[data-style-base="apple-liquid-glass"] {
+    --font-display: var(--font-sans);
+    --wm-radius: 28px;
+    --wm-pill-radius: 999px;
+  }
+  .dom-stage-layer[data-style-preset="apple-liquid-glass"]::before,
+  .dom-stage-layer[data-style-base="apple-liquid-glass"]::before {
+    background:
+      radial-gradient(720px 480px at 16% 24%, rgba(56, 189, 248, 0.34), transparent 64%),
+      radial-gradient(680px 460px at 84% 74%, rgba(244, 114, 182, 0.28), transparent 64%),
+      radial-gradient(560px 400px at 56% 18%, rgba(167, 139, 250, 0.24), transparent 62%);
+  }
+  .dom-stage-layer[data-style-preset="apple-liquid-glass"] .wm-node-card,
+  .dom-stage-layer[data-style-preset="apple-liquid-glass"] .wm-edge-label,
+  .dom-stage-layer[data-style-preset="apple-liquid-glass"] .wm-hscroll-panel,
+  .dom-stage-layer[data-style-preset="apple-liquid-glass"] [data-wm-surface],
+  .dom-stage-layer[data-style-base="apple-liquid-glass"] .wm-node-card,
+  .dom-stage-layer[data-style-base="apple-liquid-glass"] .wm-edge-label,
+  .dom-stage-layer[data-style-base="apple-liquid-glass"] .wm-hscroll-panel,
+  .dom-stage-layer[data-style-base="apple-liquid-glass"] [data-wm-surface] {
+    background: rgba(255, 255, 255, 0.54) !important;
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    border: 1.5px solid rgba(255, 255, 255, 0.84) !important;
+    border-radius: 26px !important;
+    box-shadow: 0 22px 50px rgba(15, 23, 42, 0.14), inset 0 2px 1.5px rgba(255, 255, 255, 0.94), inset 0 -1px 1px rgba(255, 255, 255, 0.36) !important;
+  }
+  .dom-stage-layer.theme-dark[data-style-preset="apple-liquid-glass"] .wm-node-card,
+  .dom-stage-layer.theme-dark[data-style-preset="apple-liquid-glass"] .wm-hscroll-panel,
+  .dom-stage-layer.theme-dark[data-style-preset="apple-liquid-glass"] [data-wm-surface],
+  .dom-stage-layer.theme-dark[data-style-base="apple-liquid-glass"] [data-wm-surface] {
+    background: rgba(255, 255, 255, 0.10) !important;
+    border: 1px solid rgba(255, 255, 255, 0.30) !important;
+    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.36), inset 0 1.5px 1px rgba(255, 255, 255, 0.62) !important;
+  }
+  /* 3) Pure Chinese Editorial Print (纯中文纸刊版画 · 宋体刊头 + 刀切直角 + 艺术米纸) */
+  .dom-stage-layer[data-style-preset="editorial-print"],
+  .dom-stage-layer[data-style-base="editorial-print"] {
+    --font-display: var(--font-serif);
+    --wm-radius: 0px;
+    --wm-pill-radius: 0px;
+  }
+  .dom-stage-layer[data-style-preset="editorial-print"] [data-kind="headline"],
+  .dom-stage-layer[data-style-preset="editorial-print"] .l1-title,
+  .dom-stage-layer[data-style-base="editorial-print"] [data-kind="headline"],
+  .dom-stage-layer[data-style-base="editorial-print"] .l1-title {
+    font-family: var(--font-serif) !important;
+    letter-spacing: -0.02em;
+  }
+  .dom-stage-layer[data-style-preset="editorial-print"]::before,
+  .dom-stage-layer[data-style-base="editorial-print"]::before {
+    border-top: 6px solid #141413;
+    border-bottom: 1px solid rgba(20, 20, 19, 0.18);
+  }
+  .dom-stage-layer[data-style-preset="editorial-print"] .wm-node-card,
+  .dom-stage-layer[data-style-preset="editorial-print"] .wm-edge-label,
+  .dom-stage-layer[data-style-preset="editorial-print"] .wm-hscroll-panel,
+  .dom-stage-layer[data-style-preset="editorial-print"] [data-wm-surface],
+  .dom-stage-layer[data-style-base="editorial-print"] .wm-node-card,
+  .dom-stage-layer[data-style-base="editorial-print"] .wm-edge-label,
+  .dom-stage-layer[data-style-base="editorial-print"] .wm-hscroll-panel,
+  .dom-stage-layer[data-style-base="editorial-print"] [data-wm-surface] {
+    border-radius: 0px !important;
+    box-shadow: none !important;
+    border: 1.5px solid rgba(20, 20, 19, 0.34) !important;
+  }
+  /* 4) Bold Screenprint Poster (丝网版画海报 · 印刷网点 + 粗黑轮廓 + 6px 硬偏移投影) */
+  .dom-stage-layer[data-style-preset="bold-poster"],
+  .dom-stage-layer[data-style-base="bold-poster"] {
+    --font-display: var(--font-sans);
+    --wm-radius: 0px;
+    --wm-pill-radius: 0px;
+    --accent: #D91E36;
+    --accent-soft: rgba(217, 30, 54, 0.14);
+  }
+  .dom-stage-layer[data-style-preset="bold-poster"]::before,
+  .dom-stage-layer[data-style-base="bold-poster"]::before {
+    background:
+      linear-gradient(125deg, transparent 0 74%, rgba(217, 30, 54, 0.14) 74% 100%),
+      radial-gradient(circle, rgba(17, 17, 17, 0.12) 1.5px, transparent 1.5px);
+    background-size: 100% 100%, 12px 12px;
+  }
+  .dom-stage-layer[data-style-preset="bold-poster"]::after,
+  .dom-stage-layer[data-style-base="bold-poster"]::after {
+    content: "";
+    position: absolute; inset: 0; pointer-events: none; z-index: 9;
+    border: 10px solid #111111;
+    box-shadow: inset 0 0 0 4px #D91E36;
+  }
+  .dom-stage-layer[data-style-preset="bold-poster"] .wm-node-card,
+  .dom-stage-layer[data-style-preset="bold-poster"] .wm-edge-label,
+  .dom-stage-layer[data-style-preset="bold-poster"] .wm-hscroll-panel,
+  .dom-stage-layer[data-style-preset="bold-poster"] [data-wm-surface],
+  .dom-stage-layer[data-style-base="bold-poster"] .wm-node-card,
+  .dom-stage-layer[data-style-base="bold-poster"] .wm-edge-label,
+  .dom-stage-layer[data-style-base="bold-poster"] .wm-hscroll-panel,
+  .dom-stage-layer[data-style-base="bold-poster"] [data-wm-surface] {
+    border: 3px solid #111111 !important;
+    box-shadow: 7px 7px 0 #111111 !important;
+    border-radius: 0px !important;
+  }
+  /* 5) Watercolor Illustration (冷压水彩纸 + 湿边透明水色晕染) */
+  .dom-stage-layer[data-style-preset="watercolor"],
+  .dom-stage-layer[data-style-base="watercolor"] {
+    --font-display: var(--font-sans);
+    --wm-radius: 20px;
+    --wm-pill-radius: 999px;
+  }
+  .dom-stage-layer[data-style-preset="watercolor"]::before,
+  .dom-stage-layer[data-style-base="watercolor"]::before {
+    background:
+      radial-gradient(820px 520px at 10% 14%, rgba(244, 148, 134, 0.36), transparent 64%),
+      radial-gradient(860px 560px at 90% 84%, rgba(112, 198, 196, 0.38), transparent 64%),
+      radial-gradient(640px 440px at 56% 10%, rgba(252, 211, 128, 0.32), transparent 60%);
+  }
+  .dom-stage-layer[data-style-preset="watercolor"]::after,
+  .dom-stage-layer[data-style-base="watercolor"]::after {
+    content: "";
+    position: absolute; inset: 0; pointer-events: none; z-index: 9;
+    opacity: 0.13;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.52' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23w)' opacity='0.9'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+  }
+  .dom-stage-layer[data-style-preset="watercolor"] .wm-node-card,
+  .dom-stage-layer[data-style-preset="watercolor"] .wm-edge-label,
+  .dom-stage-layer[data-style-preset="watercolor"] .wm-hscroll-panel,
+  .dom-stage-layer[data-style-preset="watercolor"] [data-wm-surface]:not([data-wm-rig="uiWalkthrough"]),
+  .dom-stage-layer[data-style-base="watercolor"] .wm-node-card,
+  .dom-stage-layer[data-style-base="watercolor"] .wm-edge-label,
+  .dom-stage-layer[data-style-base="watercolor"] .wm-hscroll-panel,
+  .dom-stage-layer[data-style-base="watercolor"] [data-wm-surface]:not([data-wm-rig="uiWalkthrough"]) {
+    background: rgba(255, 252, 247, 0.82) !important;
+    border: 1.5px solid rgba(180, 114, 128, 0.38) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 14px 32px rgba(92, 72, 108, 0.10) !important;
+    filter: url(#kg-watercolor-edge);
+  }
+  /* 6) Chalkboard (深墨绿黑板 + 高对比粉笔彩粉 + 木质黑板框) */
+  .dom-stage-layer[data-style-preset="chalkboard"]:not(.store-mode),
+  .dom-stage-layer[data-style-base="chalkboard"]:not(.store-mode) {
+    --font-display: var(--font-sans);
+    --wm-radius: 8px;
+    --wm-pill-radius: 999px;
+    --canvas: #172B22;
+    --surface: rgba(25, 48, 38, 0.94);
+    --surface-soft: rgba(255, 255, 255, 0.10);
+    --ink: #FAF8EE;
+    --muted: #DCE6DB;
+    --faint: #B8C8BA;
+    --accent: #FCD34D;
+    --accent-soft: rgba(252, 211, 77, 0.22);
+    --secondary: #FDA4AF;
+    --secondary-soft: rgba(253, 164, 175, 0.22);
+    --ok: #6EE7B7;
+    --ok-soft: rgba(110, 231, 183, 0.20);
+    --error: #FDA4AF;
+    --error-soft: rgba(253, 164, 175, 0.22);
+    --gold: #FDE047;
+    --gold-soft: rgba(253, 224, 71, 0.22);
+    --line: rgba(250, 248, 238, 0.30);
+    --line-strong: rgba(250, 248, 238, 0.64);
+    color: var(--ink);
+  }
+  .dom-stage-layer[data-style-preset="chalkboard"]:not(.store-mode)::before,
+  .dom-stage-layer[data-style-base="chalkboard"]:not(.store-mode)::before {
+    background:
+      radial-gradient(960px 620px at 36% 36%, rgba(255, 255, 255, 0.08), transparent 66%),
+      radial-gradient(760px 520px at 78% 74%, rgba(255, 255, 255, 0.04), transparent 62%),
+      #172B22;
+  }
+  .dom-stage-layer[data-style-preset="chalkboard"]::after,
+  .dom-stage-layer[data-style-base="chalkboard"]::after {
+    content: "";
+    position: absolute; inset: 0; pointer-events: none; z-index: 9;
+    border: 12px solid #6B4F35;
+    box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.34);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23c)' opacity='0.08'/%3E%3C/svg%3E");
+  }
+  .dom-stage-layer[data-style-preset="chalkboard"]:not(.store-mode) .wm-node-card,
+  .dom-stage-layer[data-style-preset="chalkboard"]:not(.store-mode) .wm-edge-label,
+  .dom-stage-layer[data-style-preset="chalkboard"]:not(.store-mode) .wm-hscroll-panel,
+  .dom-stage-layer[data-style-preset="chalkboard"]:not(.store-mode) [data-wm-surface]:not([data-wm-rig="uiWalkthrough"]),
+  .dom-stage-layer[data-style-base="chalkboard"]:not(.store-mode) .wm-node-card,
+  .dom-stage-layer[data-style-base="chalkboard"]:not(.store-mode) .wm-edge-label,
+  .dom-stage-layer[data-style-base="chalkboard"]:not(.store-mode) .wm-hscroll-panel,
+  .dom-stage-layer[data-style-base="chalkboard"]:not(.store-mode) [data-wm-surface]:not([data-wm-rig="uiWalkthrough"]) {
+    background: rgba(24, 46, 37, 0.94) !important;
+    color: #FAF8EE !important;
+    border: 2px dashed rgba(250, 248, 238, 0.72) !important;
+    box-shadow: none !important;
+  }
+  .dom-stage-layer[data-style-preset="chalkboard"]:not(.store-mode) .wm-node-card *:not([data-wm-tone]),
+  .dom-stage-layer[data-style-preset="chalkboard"]:not(.store-mode) .wm-hscroll-panel *:not([data-wm-tone]),
+  .dom-stage-layer[data-style-preset="chalkboard"]:not(.store-mode) [data-wm-surface]:not([data-wm-rig="uiWalkthrough"]) *:not([data-wm-tone]),
+  .dom-stage-layer[data-style-base="chalkboard"]:not(.store-mode) .wm-node-card *:not([data-wm-tone]) {
+    color: #FAF8EE !important;
+  }
+  /* 7) Eastern Ink Wash (宣纸纤维 + 淡墨山岚 + 朱砂印框) */
+  .dom-stage-layer[data-style-preset="ink-wash"],
+  .dom-stage-layer[data-style-base="ink-wash"] {
+    --font-display: var(--font-sans);
+    --wm-radius: 2px;
+    --wm-pill-radius: 2px;
+  }
+  .dom-stage-layer[data-style-preset="ink-wash"]::before,
+  .dom-stage-layer[data-style-base="ink-wash"]::before {
+    background:
+      radial-gradient(960px 420px at 88% 92%, rgba(28, 27, 24, 0.18), transparent 62%),
+      radial-gradient(760px 360px at 14% 90%, rgba(28, 27, 24, 0.10), transparent 62%),
+      radial-gradient(520px 320px at 88% 12%, rgba(168, 42, 42, 0.08), transparent 58%),
+      #F4EFE4;
+  }
+  .dom-stage-layer[data-style-preset="ink-wash"]::after,
+  .dom-stage-layer[data-style-base="ink-wash"]::after {
+    content: "";
+    position: absolute; inset: 0; pointer-events: none; z-index: 9;
+    opacity: 0.11;
+    border-top: 4px solid #A82A2A;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='i'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65 0.18' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23i)' opacity='0.92'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+  }
+  .dom-stage-layer[data-style-preset="ink-wash"] .wm-node-card,
+  .dom-stage-layer[data-style-preset="ink-wash"] .wm-edge-label,
+  .dom-stage-layer[data-style-preset="ink-wash"] .wm-hscroll-panel,
+  .dom-stage-layer[data-style-preset="ink-wash"] [data-wm-surface]:not([data-wm-rig="uiWalkthrough"]),
+  .dom-stage-layer[data-style-base="ink-wash"] .wm-node-card,
+  .dom-stage-layer[data-style-base="ink-wash"] .wm-edge-label,
+  .dom-stage-layer[data-style-base="ink-wash"] .wm-hscroll-panel,
+  .dom-stage-layer[data-style-base="ink-wash"] [data-wm-surface]:not([data-wm-rig="uiWalkthrough"]) {
+    background: rgba(250, 246, 237, 0.90) !important;
+    border: 1.5px solid rgba(28, 27, 24, 0.42) !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    filter: url(#kg-sketch-soft);
+  }
+  /* 8) 35mm Cinema Film (35mm 银盐暗房 + 暖琥珀青灰晕光 + 胶片齿孔暗角；实景与 UI 特写隔离保护) */
+  .dom-stage-layer[data-style-preset="cinema-film"]:not(.store-mode),
+  .dom-stage-layer[data-style-base="cinema-film"]:not(.store-mode) {
+    --font-display: var(--font-sans);
+    --wm-radius: 4px;
+    --wm-pill-radius: 4px;
+    --canvas: #0E1015;
+    --surface: rgba(24, 27, 34, 0.94);
+    --surface-soft: rgba(255, 255, 255, 0.08);
+    --ink: #F8F3EA;
+    --muted: #DED5C6;
+    --faint: #ABA293;
+    --accent: #F6AD55;
+    --accent-soft: rgba(246, 173, 85, 0.22);
+    --secondary: #67E8F9;
+    --secondary-soft: rgba(103, 232, 249, 0.18);
+    --ok: #4ADE80;
+    --ok-soft: rgba(74, 222, 128, 0.20);
+    --error: #FB7185;
+    --error-soft: rgba(251, 113, 133, 0.22);
+    --gold: #FACC15;
+    --gold-soft: rgba(250, 204, 21, 0.22);
+    --line: rgba(248, 243, 234, 0.22);
+    --line-strong: rgba(246, 173, 85, 0.48);
+    color: var(--ink);
+  }
+  .dom-stage-layer[data-style-preset="cinema-film"]:not(.store-mode)::before,
+  .dom-stage-layer[data-style-base="cinema-film"]:not(.store-mode)::before {
+    background:
+      radial-gradient(960px 560px at 18% 22%, rgba(234, 158, 72, 0.22), transparent 62%),
+      radial-gradient(880px 540px at 84% 78%, rgba(45, 134, 148, 0.22), transparent 64%),
+      #0C0D0F;
+  }
+  .dom-stage-layer[data-style-preset="cinema-film"]:not(.store-mode)::after,
+  .dom-stage-layer[data-style-base="cinema-film"]:not(.store-mode)::after {
+    content: "";
+    position: absolute; inset: 0; pointer-events: none; z-index: 9;
+    border-top: 12px solid #050507;
+    border-bottom: 12px solid #050507;
+    background:
+      radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.34) 100%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)' opacity='0.07'/%3E%3C/svg%3E");
+  }
+  .dom-stage-layer[data-style-preset="cinema-film"]:not(.store-mode) .wm-node-card,
+  .dom-stage-layer[data-style-preset="cinema-film"]:not(.store-mode) .wm-edge-label,
+  .dom-stage-layer[data-style-preset="cinema-film"]:not(.store-mode) .wm-hscroll-panel,
+  .dom-stage-layer[data-style-preset="cinema-film"]:not(.store-mode) [data-wm-surface]:not([data-wm-rig="uiWalkthrough"]),
+  .dom-stage-layer[data-style-base="cinema-film"]:not(.store-mode) .wm-node-card,
+  .dom-stage-layer[data-style-base="cinema-film"]:not(.store-mode) .wm-edge-label,
+  .dom-stage-layer[data-style-base="cinema-film"]:not(.store-mode) .wm-hscroll-panel,
+  .dom-stage-layer[data-style-base="cinema-film"]:not(.store-mode) [data-wm-surface]:not([data-wm-rig="uiWalkthrough"]) {
+    background: rgba(22, 25, 32, 0.94) !important;
+    color: #F8F3EA !important;
+    border: 1px solid rgba(246, 173, 85, 0.50) !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48) !important;
+    border-radius: 4px !important;
+  }
+  .dom-stage-layer[data-style-preset="cinema-film"]:not(.store-mode) .wm-node-card *:not([data-wm-tone]),
+  .dom-stage-layer[data-style-preset="cinema-film"]:not(.store-mode) .wm-hscroll-panel *:not([data-wm-tone]),
+  .dom-stage-layer[data-style-preset="cinema-film"]:not(.store-mode) [data-wm-surface]:not([data-wm-rig="uiWalkthrough"]) *:not([data-wm-tone]),
+  .dom-stage-layer[data-style-base="cinema-film"]:not(.store-mode) .wm-node-card *:not([data-wm-tone]) {
+    color: #F8F3EA !important;
+  }
+  /* Store theater & UI mockup readability guard across dark/textured presets */
+  .dom-stage-layer.store-mode,
+  .dom-stage-layer [data-wm-rig="uiWalkthrough"] {
+    --canvas: #F3F6FB;
+    --surface: #FFFFFF;
+    --surface-soft: #F4F7FB;
+    --ink: #182238;
+    --muted: #4D5B76;
+    --faint: #8491A8;
+    --accent: #1F49A3;
+    --accent-soft: #E5EDFA;
+    --secondary: #982B5B;
+    --secondary-soft: #FBEBF1;
+    --ok: #1D7A58;
+    --ok-soft: #E5F5EE;
+    --error: #B32642;
+    --error-soft: #FCEBEF;
+    --gold: #C97D20;
+    --gold-soft: #FCF3E6;
+    --line: #DAE3F0;
+    --line-strong: #BCC9DE;
+    color: var(--ink);
+  }
+  /* Reusable Apple Liquid Glass Optical Lens Class */
+  .kg-liquid-glass {
+    position: relative;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 52%, rgba(255, 255, 255, 0.14) 100%);
+    backdrop-filter: blur(32px) saturate(190%);
+    -webkit-backdrop-filter: blur(32px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    border-radius: 30px;
+    box-shadow:
+      0 28px 70px rgba(0, 0, 0, 0.34),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+      inset 0 -1.5px 2px rgba(255, 255, 255, 0.20),
+      inset 1px 0 1px rgba(255, 255, 255, 0.24);
+  }
+  .kg-liquid-glass-light {
+    position: relative;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.44) 55%, rgba(255, 255, 255, 0.62) 100%);
+    backdrop-filter: blur(30px) saturate(185%);
+    -webkit-backdrop-filter: blur(30px) saturate(185%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    border-radius: 30px;
+    box-shadow:
+      0 22px 54px rgba(15, 23, 42, 0.10),
+      inset 0 2px 1.5px rgba(255, 255, 255, 0.96),
+      inset 0 -1.5px 2px rgba(148, 163, 184, 0.22);
+  }
+  .theme-dark {
+    --canvas: var(--dark-canvas, #0A0A0C);
+    --surface: var(--dark-surface, #151518);
+    --surface-soft: var(--dark-surface-soft, rgba(24, 24, 28, 0.88));
+    --ink: var(--dark-ink, #F5F5F7);
+    --muted: var(--dark-muted, #A1A1A6);
+    --faint: var(--dark-faint, #6E6E73);
+    --accent: var(--dark-accent, #3B82F6);
+    --accent-soft: var(--dark-accent-soft, rgba(59, 130, 246, 0.14));
+    --secondary: var(--dark-secondary, #E11D48);
+    --secondary-soft: var(--dark-secondary-soft, rgba(225, 29, 72, 0.14));
+    --ok: #34D399;
+    --ok-soft: rgba(52, 211, 153, 0.14);
+    --error: #FB7185;
+    --error-soft: rgba(251, 113, 133, 0.14);
+    --gold: #FBBF24;
+    --gold-soft: rgba(251, 191, 36, 0.14);
+    --line: var(--dark-line, rgba(255, 255, 255, 0.12));
+    --line-strong: var(--dark-line-strong, rgba(255, 255, 255, 0.24));
+    color: var(--ink);
+  }
+  .dom-stage-layer.theme-dark {
+    background: var(--stage-dark-bg, radial-gradient(920px 520px at 50% 36%, rgba(255, 255, 255, 0.04), transparent 70%), #0A0A0C);
+  }
+  .dom-stage-layer > * { position: relative; z-index: 1; }
+  .dom-stage-layer.store-mode { background: transparent; pointer-events: none; }
+
+  #dom-stage { z-index: 2; }
+  #dom-stage-in { z-index: 3; display: none; pointer-events: none; }
+  #dom-magic-layer { z-index: 4; display: none; pointer-events: none; overflow: hidden; }
+  #chrome-canvas { z-index: 5; pointer-events: none; }
+
+  /* ---- Style-Adaptive HTML Chapter Progress Bar (v2.1.0) ---- */
+  #dom-progress-bar {
+    position: absolute; left: 48px; right: 48px; bottom: 12px; height: 44px;
+    z-index: 6; display: none; pointer-events: auto;
+  }
+  .wm-prog-track {
+    width: 100%; height: 100%; display: flex; align-items: stretch; gap: 10px;
+  }
+  .wm-prog-seg {
+    position: relative; min-width: 0; overflow: hidden;
+    display: flex; align-items: center; cursor: pointer;
+    border-radius: var(--wm-pill-radius, 999px);
+    border: 1.5px solid var(--line-strong, #BCC9DE);
+    background: var(--surface, #FFFFFF);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .wm-prog-fill {
+    position: absolute; left: 0; top: 0; bottom: 0; z-index: 0; pointer-events: none;
+    background: var(--accent-soft, #E5EDFA);
+  }
+  .wm-prog-rail {
+    position: absolute; left: 0; bottom: 0; height: 4px; z-index: 1; pointer-events: none;
+    background: var(--accent, #1F49A3);
+  }
+  .wm-prog-inner {
+    position: relative; z-index: 2; width: 100%;
+    display: flex; align-items: center; gap: 10px; padding: 0 16px;
+    font-size: 20px; font-weight: 800; color: var(--muted, #4D5B76);
+    white-space: nowrap; overflow: hidden;
+  }
+  .wm-prog-seg[data-seg-state="active"] .wm-prog-inner,
+  .wm-prog-seg[data-seg-state="done"] .wm-prog-inner {
+    color: var(--ink, #182238);
+  }
+  .wm-prog-seg[data-seg-state="active"] .wm-prog-inner { font-weight: 900; }
+  .wm-prog-seg[data-seg-state="active"] { border-color: var(--accent, #1F49A3); }
+  .wm-prog-num {
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    min-width: 28px; height: 26px; padding: 0 7px; border-radius: 7px;
+    background: var(--line, #DAE3F0); color: var(--ink, #182238);
+    font-family: var(--font-num); font-size: 16px; font-weight: 900;
+  }
+  .wm-prog-seg[data-seg-state="active"] .wm-prog-num {
+    background: var(--accent, #1F49A3); color: #FFFFFF;
+  }
+  .wm-prog-label { overflow: hidden; text-overflow: ellipsis; }
+
+  /* Per-preset medium adaptation */
+  #dom-progress-bar[data-style-base="apple-liquid-glass"] .wm-prog-seg {
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    border-color: rgba(255, 255, 255, 0.96);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 20px rgba(31, 73, 163, 0.10);
+  }
+  #dom-progress-bar[data-style-base="apple-liquid-glass"] .wm-prog-seg[data-seg-state="active"] {
+    border-color: var(--accent, #1F49A3);
+    box-shadow: 0 10px 24px rgba(31, 73, 163, 0.18);
+  }
+  #dom-progress-bar[data-style-base="apple-liquid-glass"] .wm-prog-fill {
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.14), rgba(56, 189, 248, 0.22));
+  }
+
+  #dom-progress-bar[data-style-base="editorial-print"] .wm-prog-seg {
+    border-radius: 0px; background: rgba(255, 252, 245, 0.96);
+    border: 1.5px solid var(--ink, #182238); box-shadow: none;
+  }
+  #dom-progress-bar[data-style-base="editorial-print"] .wm-prog-num { border-radius: 0px; }
+  #dom-progress-bar[data-style-base="editorial-print"] .wm-prog-label {
+    font-family: var(--font-serif); letter-spacing: 0.01em;
+  }
+
+  #dom-progress-bar[data-style-base="hand-drawn"] .wm-prog-seg {
+    border-radius: 10px; background: #FFFCF4;
+    border: 2px solid var(--ink, #182238); box-shadow: 2px 3px 0 var(--ink, #182238);
+  }
+  #dom-progress-bar[data-style-base="hand-drawn"] .wm-prog-fill {
+    background: rgba(250, 204, 21, 0.28);
+  }
+
+  #dom-progress-bar[data-style-base="bold-poster"] .wm-prog-seg {
+    border-radius: 4px; border: 2.5px solid #111111; background: #FFFFFF; box-shadow: 3px 3px 0 #111111;
+  }
+  #dom-progress-bar[data-style-base="bold-poster"] .wm-prog-seg[data-seg-state="active"] {
+    border-color: #D91E36;
+  }
+  #dom-progress-bar[data-style-base="bold-poster"] .wm-prog-fill {
+    background: rgba(217, 30, 54, 0.14);
+  }
+  #dom-progress-bar[data-style-base="bold-poster"] .wm-prog-rail {
+    background: #D91E36; height: 5px;
+  }
+  #dom-progress-bar[data-style-base="bold-poster"] .wm-prog-num {
+    border-radius: 2px; border: 1.5px solid #111111; background: #EDE7DA; color: #111111;
+  }
+  #dom-progress-bar[data-style-base="bold-poster"] .wm-prog-seg[data-seg-state="active"] .wm-prog-num {
+    background: #D91E36; color: #FFFFFF; border-color: #111111;
+  }
+  #dom-progress-bar[data-style-base="bold-poster"] .wm-prog-label { font-weight: 900; color: #111111; }
+
+  #dom-progress-bar[data-style-base="watercolor"] .wm-prog-seg {
+    border-radius: 16px; border: 1.5px solid var(--line, #DAE3F0);
+    background: rgba(255, 252, 248, 0.90);
+  }
+  #dom-progress-bar[data-style-base="watercolor"] .wm-prog-fill {
+    background: linear-gradient(90deg, var(--accent-soft), var(--secondary-soft));
+  }
+  #dom-progress-bar[data-style-base="watercolor"] .wm-prog-rail {
+    background: linear-gradient(90deg, var(--accent), var(--secondary));
+  }
+
+  #dom-progress-bar[data-style-base="chalkboard"] .wm-prog-seg {
+    border-radius: 8px; background: rgba(16, 36, 28, 0.86);
+    border: 1.5px dashed rgba(243, 246, 238, 0.45); box-shadow: none;
+  }
+  #dom-progress-bar[data-style-base="chalkboard"] .wm-prog-seg[data-seg-state="active"] {
+    border-color: rgba(250, 204, 21, 0.90);
+  }
+  #dom-progress-bar[data-style-base="chalkboard"] .wm-prog-fill { background: rgba(255, 255, 255, 0.11); }
+  #dom-progress-bar[data-style-base="chalkboard"] .wm-prog-rail { background: var(--gold, #FACC15); }
+  #dom-progress-bar[data-style-base="chalkboard"] .wm-prog-inner { color: rgba(243, 246, 238, 0.72); }
+  #dom-progress-bar[data-style-base="chalkboard"] .wm-prog-seg[data-seg-state="active"] .wm-prog-inner,
+  #dom-progress-bar[data-style-base="chalkboard"] .wm-prog-seg[data-seg-state="done"] .wm-prog-inner { color: #F3F6EE; }
+  #dom-progress-bar[data-style-base="chalkboard"] .wm-prog-num { background: rgba(255, 255, 255, 0.16); color: #F3F6EE; }
+  #dom-progress-bar[data-style-base="chalkboard"] .wm-prog-seg[data-seg-state="active"] .wm-prog-num { background: var(--gold, #FACC15); color: #162620; }
+
+  #dom-progress-bar[data-style-base="ink-wash"] .wm-prog-seg {
+    border-radius: 2px; border: none; border-bottom: 2px solid var(--line-strong, #BCC9DE);
+    background: rgba(250, 247, 240, 0.88); box-shadow: none;
+  }
+  #dom-progress-bar[data-style-base="ink-wash"] .wm-prog-seg[data-seg-state="active"] {
+    border-bottom-color: var(--secondary, #A62C2B);
+  }
+  #dom-progress-bar[data-style-base="ink-wash"] .wm-prog-fill {
+    background: linear-gradient(90deg, rgba(24, 34, 56, 0.08), rgba(24, 34, 56, 0.16));
+  }
+  #dom-progress-bar[data-style-base="ink-wash"] .wm-prog-rail { background: var(--secondary, #A62C2B); height: 3px; }
+  #dom-progress-bar[data-style-base="ink-wash"] .wm-prog-label { font-family: var(--font-serif); }
+  #dom-progress-bar[data-style-base="ink-wash"] .wm-prog-seg[data-seg-state="active"] .wm-prog-num {
+    background: var(--secondary, #A62C2B); border-radius: 2px;
+  }
+
+  #dom-progress-bar[data-style-base="cinema-film"] .wm-prog-seg,
+  #dom-progress-bar.theme-dark .wm-prog-seg {
+    background: rgba(15, 23, 42, 0.86); border-color: rgba(255, 255, 255, 0.20);
+  }
+  #dom-progress-bar[data-style-base="cinema-film"] .wm-prog-seg { border-radius: 6px; }
+  #dom-progress-bar[data-style-base="cinema-film"] .wm-prog-seg[data-seg-state="active"],
+  #dom-progress-bar.theme-dark .wm-prog-seg[data-seg-state="active"] { border-color: #F6AD55; }
+  #dom-progress-bar[data-style-base="cinema-film"] .wm-prog-fill,
+  #dom-progress-bar.theme-dark .wm-prog-fill { background: rgba(246, 173, 85, 0.20); }
+  #dom-progress-bar[data-style-base="cinema-film"] .wm-prog-rail { background: #F6AD55; }
+  #dom-progress-bar[data-style-base="cinema-film"] .wm-prog-inner,
+  #dom-progress-bar.theme-dark .wm-prog-inner { color: rgba(243, 236, 224, 0.78); }
+  #dom-progress-bar[data-style-base="cinema-film"] .wm-prog-seg[data-seg-state="active"] .wm-prog-inner,
+  #dom-progress-bar[data-style-base="cinema-film"] .wm-prog-seg[data-seg-state="done"] .wm-prog-inner,
+  #dom-progress-bar.theme-dark .wm-prog-seg[data-seg-state="active"] .wm-prog-inner,
+  #dom-progress-bar.theme-dark .wm-prog-seg[data-seg-state="done"] .wm-prog-inner { color: #FAF6EC; }
+  #dom-progress-bar[data-style-base="cinema-film"] .wm-prog-num,
+  #dom-progress-bar.theme-dark .wm-prog-num { background: rgba(255, 255, 255, 0.16); color: #F8F3EA; }
+  #dom-progress-bar[data-style-base="cinema-film"] .wm-prog-seg[data-seg-state="active"] .wm-prog-num,
+  #dom-progress-bar.theme-dark .wm-prog-seg[data-seg-state="active"] .wm-prog-num { background: #F6AD55; color: #111318; }
+
+  /* ---- Editorial Typography & 12-Col Grid (v2.2.0 Mobile-First Scale) ---- */
+  .l1-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-right: 248px; margin-bottom: 22px; }
+  .l1-kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 24px; font-weight: 800; color: var(--accent); letter-spacing: 0.03em;
+    margin-bottom: 6px;
+  }
+  .l1-kicker::before {
+    content: ""; width: 6px; height: 26px; border-radius: 3px; background: var(--accent);
+  }
+  .l1-title { font-size: 50px; font-weight: 900; line-height: 1.18; color: var(--ink); letter-spacing: -0.01em; }
+  .l1-title .hl {
+    color: var(--accent); background: var(--accent-soft);
+    padding: 0 12px; border-radius: 10px;
+  }
+  .l1-title .hl-sec { color: var(--secondary); background: var(--secondary-soft); padding: 0 12px; border-radius: 10px; }
+
+  .stage-body { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+  .grid-12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; width: 100%; }
+  .span-4 { grid-column: span 4; }
+  .span-5 { grid-column: span 5; }
+  .span-6 { grid-column: span 6; }
+  .span-7 { grid-column: span 7; }
+  .span-8 { grid-column: span 8; }
+  .span-12 { grid-column: span 12; }
+
+  /* ---- Editorial Primitives ---- */
+  .wm-rule { height: 2px; background: var(--line); width: 100%; }
+  .wm-stat-label { font-size: 24px; font-weight: 800; color: var(--muted); letter-spacing: 0.03em; margin-bottom: 6px; }
+  .wm-stat-note { font-size: 28px; font-weight: 600; color: var(--muted); line-height: 1.45; margin-top: 10px; }
+  .big-num { font-family: var(--font-num); font-size: 80px; font-weight: 900; line-height: 1.05; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .big-unit { font-size: 30px; font-weight: 800; margin-left: 6px; }
+  .takeaway-bar {
+    margin-top: 20px; background: var(--ink); color: var(--canvas);
+    border-radius: 16px; padding: 18px 28px;
+    font-size: 28px; font-weight: 800; text-align: center;
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16);
+  }
+  .theme-dark .takeaway-bar {
+    background: var(--accent); color: #FFFFFF;
+  }
+  .strike-bad {
+    position: relative; display: inline-block; color: var(--error);
+    background: var(--error-soft); padding: 8px 18px; border-radius: 10px;
+    font-size: 28px; font-weight: 800;
+  }
+  /* ---- v2.3.0 Keynote Motion Stage & Modern CSS Tactile Surfaces ---- */
+  .wm-focus-dock-stage, .wm-camera-viewport {
+    position: relative;
+    will-change: transform;
+  }
+  .wm-camera-world {
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+  .wm-editorial-kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 24px; font-weight: 900; letter-spacing: 0.06em;
+    color: var(--accent); text-transform: uppercase;
+  }
+  .wm-editorial-kicker::before {
+    content: ""; width: 28px; height: 4px; border-radius: 99px; background: var(--accent);
+  }
+  .wm-glass-card {
+    background: color-mix(in srgb, var(--surface) 84%, transparent);
+    backdrop-filter: blur(22px) saturate(1.35);
+    -webkit-backdrop-filter: blur(22px) saturate(1.35);
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+  .wm-receipt-zig {
+    position: relative;
+    background: linear-gradient(180deg, #FFFDF8 0%, #F7F3E8 100%);
+    color: #1E2430;
+    box-shadow: 0 22px 54px rgba(15, 23, 42, 0.16);
+    border: 1.5px solid rgba(30, 36, 48, 0.14);
+  }
+  .wm-doc-sheet {
+    position: relative;
+    background: linear-gradient(165deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 92%, var(--accent-soft)) 100%);
+    box-shadow: 0 18px 46px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  }
+  .wm-magic-shell {
+    position: absolute;
+    overflow: hidden;
+    will-change: left, top, width, height, transform, border-radius;
+    pointer-events: none;
+  }
+  .strike-bad::after {
+    content: ""; position: absolute; left: 12px; right: 12px; top: 50%;
+    height: 3.5px; background: var(--error); border-radius: 2px;
+    transform-origin: left center; transform: scaleX(var(--strike-p, 0));
+  }
+  svg.editorial-svg { width: 100%; height: auto; overflow: visible; display: block; }
+/* __VIDEO_LAYOUT_AESTHETICS_CSS__ */
+</style>
+</head>
+<body>
+  <!-- Global SVG Medium Rendering Library (Sketch Ink Displacement, Pencil Hatching, Halftone) -->
+  <svg id="kg-medium-defs" width="0" height="0" style="position:absolute;width:0;height:0;pointer-events:none;overflow:hidden;" aria-hidden="true">
+    <defs>
+      <filter id="kg-sketch-ink" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="7" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="kg-sketch-soft" x="-4%" y="-4%" width="108%" height="108%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="11" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.4" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <pattern id="kg-hatch-red" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+        <rect width="10" height="10" fill="rgba(180,35,52,0.14)"/>
+        <line x1="0" y1="0" x2="0" y2="10" stroke="#B42334" stroke-width="2.2" opacity="0.72"/>
+      </pattern>
+      <pattern id="kg-hatch-blue" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">
+        <rect width="10" height="10" fill="rgba(38,75,138,0.14)"/>
+        <line x1="0" y1="0" x2="0" y2="10" stroke="#264B8A" stroke-width="2.2" opacity="0.72"/>
+      </pattern>
+      <pattern id="kg-hatch-green" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="10" height="10" fill="rgba(21,128,61,0.14)"/>
+        <line x1="0" y1="0" x2="0" y2="10" stroke="#15803D" stroke-width="2.2" opacity="0.72"/>
+      </pattern>
+      <pattern id="kg-hatch-ochre" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+        <rect width="10" height="10" fill="rgba(161,98,7,0.14)"/>
+        <line x1="0" y1="0" x2="0" y2="10" stroke="#A16207" stroke-width="2.2" opacity="0.72"/>
+      </pattern>
+      <pattern id="kg-hatch-ink" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+        <rect width="9" height="9" fill="rgba(34,30,26,0.08)"/>
+        <line x1="0" y1="0" x2="0" y2="9" stroke="#221E1A" stroke-width="1.8" opacity="0.58"/>
+      </pattern>
+      <filter id="kg-watercolor-edge" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="19" result="wcNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="wcNoise" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="kg-chalk-stroke" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.085" numOctaves="2" seed="23" result="chkNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="chkNoise" scale="2.1" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <pattern id="kg-chalk-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)">
+        <rect width="10" height="10" fill="rgba(243,241,230,0.09)"/>
+        <line x1="0" y1="0" x2="0" y2="10" stroke="#F3F1E6" stroke-width="1.8" opacity="0.48"/>
+      </pattern>
+      <filter id="kg-ink-wash" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="4" seed="31" result="inkNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="inkNoise" scale="4.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+  <canvas id="store-canvas" class="layer" width="1920" height="1080"></canvas>
+  <div id="dom-stage" class="layer dom-stage-layer"></div>
+  <div id="dom-stage-in" class="layer dom-stage-layer"></div>
+  <div id="dom-magic-layer" class="layer"></div>
+  <canvas id="chrome-canvas" class="layer" width="1920" height="1080"></canvas>
+  <div id="dom-progress-bar" class="dom-chrome-nav" aria-label="课程章节进度条"></div>
+
+<script>
+__ACTORS_CUTE_JS__
+</script>
+<script>
+__VISUAL_METAPHORS_JS__
+</script>
+<script>
+__DIRECTOR_STAGE_JS__
+</script>
+<script>
+__STORE_SCENES_JS__
+</script>
+<script>
+__WEB_MOTION_V10_JS__
+</script>
+<script>
+/* __VIDEO_MOTION_CHOREO_JS__ */
+</script>
+<script>
+(() => {
+  window.__DOM_STAGE__ = true;
+  window.__DOM_STAGE_V11__ = true;
+  window.__STAGE_CHROME_SPLIT__ = true;
+
+  const storeCanvas = document.getElementById('store-canvas');
+  const storeCtx = storeCanvas.getContext('2d');
+  const domStage = document.getElementById('dom-stage');
+  const domStageIn = document.getElementById('dom-stage-in');
+  const domMagicLayer = document.getElementById('dom-magic-layer');
+  const chromeCanvas = document.getElementById('chrome-canvas');
+  const chromeCtx = chromeCanvas.getContext('2d');
+  const domProgressBar = document.getElementById('dom-progress-bar');
+
+  const CA = window.CourseActorsCute;
+  const VM = window.VisualMetaphors;
+  const DS = window.DirectorStage;
+  const WM = window.WebMotion;
+  const { clamp, lerp, easeOut, easeOutQuint, easeOutExpo, win } = VM;
+
+  const LIGHT_PAL = {
+    canvas: '#F3F6FB', surface: '#FFFFFF', ink: '#182238', muted: '#4D5B76',
+    faint: '#8491A8', accent: '#1F49A3', accentBright: '#3D71DB',
+    secondary: '#982B5B', gold: '#C97D20', stroke: '#C9D4E8',
+    line: '#DAE3F0', lineStrong: '#BCC9DE', error: '#B32642',
+    soft: '#E5EDFA', ok: '#1D7A58', okSoft: '#E5F5EE', errSoft: '#FCEBEF',
+  };
+  const DARK_PAL = {
+    canvas: '#0B1222', surface: '#131D35', ink: '#F8FAFC', muted: '#CBD5E1',
+    faint: '#94A3B8', accent: '#5A9BFF', accentBright: '#7CB2FF',
+    secondary: '#F472B6', gold: '#FBBF24', stroke: 'rgba(148,163,184,0.32)',
+    line: 'rgba(148,163,184,0.24)', lineStrong: 'rgba(148,163,184,0.45)', error: '#FB7185',
+    soft: 'rgba(90,155,255,0.18)', ok: '#34D399', okSoft: 'rgba(52,211,153,0.18)', errSoft: 'rgba(251,113,133,0.18)',
+  };
+  const PAL = LIGHT_PAL;
+  const FONT = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+  window.__COURSE_PAL__ = PAL;
+
+  // Color helpers to derive harmonious Light & Dark Keynote themes from any of the 16 course palettes
+  function _hexToRgb(hex) {
+    const m = String(hex || '').trim().match(/^#([0-9a-f]{6})$/i);
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function _rgbToHex(r, g, b) {
+    return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  }
+  function _mixHex(h1, h2, t) {
+    const a = _hexToRgb(h1), b = _hexToRgb(h2);
+    if (!a || !b) return h1 || h2 || '#1F49A3';
+    return _rgbToHex(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t));
+  }
+  function _rgba(hex, alpha) {
+    const c = _hexToRgb(hex);
+    return c ? `rgba(${c[0]},${c[1]},${c[2]},${alpha})` : `rgba(31,73,163,${alpha})`;
+  }
+
+  // 8 True Visual Rendering Media Presets (v11.4.0) + Extensible Local Custom Styles
+  const BUILTIN_STYLE_PRESETS = {
+    'hand-drawn': {
+      id: 'hand-drawn', name: '手绘素描风', short_name: '手绘素描', chrome_mode: 'course', caption_style: 'editorial',
+      light: { canvas: '#FAF5EA', surface: '#FFFDF7', ink: '#221E1A', muted: '#5E564B', faint: '#8F8678', line: 'rgba(34,30,26,0.24)', lineStrong: 'rgba(34,30,26,0.52)', stageBg: '#FAF5EA' },
+      dark: { canvas: '#1C211E', surface: '#252B27', ink: '#F6F2E8', muted: '#C2BCAE', faint: '#8C877A', line: 'rgba(246,242,232,0.26)', lineStrong: 'rgba(246,242,232,0.50)', stageBg: '#1C211E' },
+      radiusCard: '6px', radiusPill: '999px', shadowCard: '4px 4px 0 rgba(34,30,26,0.14)', borderless: false,
+    },
+    'apple-liquid-glass': {
+      id: 'apple-liquid-glass', name: '苹果液态玻璃风', short_name: '液态玻璃', chrome_mode: 'minimal', caption_style: 'cinema',
+      light: { canvas: '#EEF2F8', surface: 'rgba(255,255,255,0.56)', ink: '#16181D', muted: '#525866', faint: '#868D9C', line: 'rgba(255,255,255,0.72)', lineStrong: 'rgba(22,24,29,0.18)', stageBg: 'radial-gradient(960px 620px at 18% 20%, rgba(96,165,250,0.30), transparent 62%), radial-gradient(880px 580px at 84% 78%, rgba(244,114,182,0.24), transparent 64%), radial-gradient(740px 500px at 54% 48%, rgba(167,243,208,0.26), transparent 65%), #EDF2F9' },
+      dark: { canvas: '#06080F', surface: 'rgba(255,255,255,0.10)', ink: '#F8FAFC', muted: '#C4CCDC', faint: '#8490A8', line: 'rgba(255,255,255,0.24)', lineStrong: 'rgba(255,255,255,0.42)', stageBg: 'radial-gradient(920px 580px at 22% 24%, rgba(56,189,248,0.34), transparent 60%), radial-gradient(860px 540px at 80% 76%, rgba(192,132,252,0.28), transparent 62%), radial-gradient(640px 440px at 56% 36%, rgba(251,113,133,0.18), transparent 64%), #05070D' },
+      radiusCard: '28px', radiusPill: '999px', shadowCard: '0 24px 60px rgba(0,0,0,0.26), inset 0 1.5px 1px rgba(255,255,255,0.55)', borderless: false,
+    },
+    'editorial-print': {
+      id: 'editorial-print', name: '纯中文纸刊版画风', short_name: '纯中文纸刊', chrome_mode: 'course', caption_style: 'editorial',
+      light: { canvas: '#F5F1E8', surface: '#FAF8F2', ink: '#141413', muted: '#57554E', faint: '#8C8980', line: 'rgba(20,20,19,0.16)', lineStrong: 'rgba(20,20,19,0.38)', stageBg: '#F5F1E8' },
+      dark: { canvas: '#151412', surface: '#1E1C19', ink: '#F4EFE6', muted: '#ABA59A', faint: '#757067', line: 'rgba(244,239,230,0.16)', lineStrong: 'rgba(244,239,230,0.34)', stageBg: '#151412' },
+      radiusCard: '0px', radiusPill: '0px', shadowCard: 'none', borderless: true,
+    },
+    'bold-poster': {
+      id: 'bold-poster', name: '丝网版画海报风', short_name: '丝网海报', chrome_mode: 'minimal', caption_style: 'cinema',
+      light: { canvas: '#F7F4EC', surface: '#FFFFFF', ink: '#111111', muted: '#444444', faint: '#767676', line: 'rgba(17,17,17,0.22)', lineStrong: '#111111', stageBg: '#F7F4EC' },
+      dark: { canvas: '#0B0B0D', surface: '#16161A', ink: '#FAFAFA', muted: '#B8B8C0', faint: '#7A7A85', line: 'rgba(255,255,255,0.24)', lineStrong: '#FAFAFA', stageBg: '#0B0B0D' },
+      radiusCard: '0px', radiusPill: '0px', shadowCard: '6px 6px 0 #111111', borderless: false,
+    },
+    'watercolor': {
+      id: 'watercolor', name: '水彩插画风', short_name: '水彩插画', chrome_mode: 'course', caption_style: 'editorial',
+      light: { canvas: '#FBF7F0', surface: 'rgba(255,252,247,0.84)', ink: '#2B2630', muted: '#665E6E', faint: '#968E9E', line: 'rgba(92,78,108,0.18)', lineStrong: 'rgba(92,78,108,0.36)', stageBg: 'radial-gradient(760px 460px at 14% 18%, rgba(251,182,168,0.24), transparent 64%), radial-gradient(820px 520px at 88% 82%, rgba(167,219,216,0.28), transparent 65%), radial-gradient(640px 420px at 56% 12%, rgba(253,230,178,0.24), transparent 60%), #FBF7F0' },
+      dark: { canvas: '#1B1A22', surface: 'rgba(38,35,48,0.86)', ink: '#F6F1EA', muted: '#C8BFC8', faint: '#8F8694', line: 'rgba(246,241,234,0.18)', lineStrong: 'rgba(246,241,234,0.36)', stageBg: 'radial-gradient(780px 460px at 18% 22%, rgba(190,96,118,0.22), transparent 64%), radial-gradient(800px 500px at 84% 78%, rgba(72,148,152,0.24), transparent 64%), #191821' },
+      radiusCard: '20px', radiusPill: '999px', shadowCard: '0 14px 32px rgba(72,54,88,0.08)', borderless: false,
+    },
+    'chalkboard': {
+      id: 'chalkboard', name: '粉笔黑板风', short_name: '粉笔黑板', chrome_mode: 'course', caption_style: 'cinema',
+      light: { canvas: '#182921', surface: 'rgba(255,255,255,0.06)', ink: '#F3F1E6', muted: '#C8D1C4', faint: '#8EA093', line: 'rgba(243,241,230,0.28)', lineStrong: 'rgba(243,241,230,0.56)', stageBg: 'radial-gradient(960px 620px at 38% 36%, rgba(255,255,255,0.07), transparent 66%), radial-gradient(720px 500px at 78% 72%, rgba(255,255,255,0.04), transparent 62%), #182921' },
+      dark: { canvas: '#14221B', surface: 'rgba(255,255,255,0.06)', ink: '#F5F3E8', muted: '#C5D0C3', faint: '#889B8E', line: 'rgba(245,243,232,0.26)', lineStrong: 'rgba(245,243,232,0.54)', stageBg: 'radial-gradient(960px 620px at 38% 36%, rgba(255,255,255,0.06), transparent 66%), #14221B' },
+      radiusCard: '8px', radiusPill: '999px', shadowCard: 'none', borderless: false,
+    },
+    'ink-wash': {
+      id: 'ink-wash', name: '东方宣纸水墨风', short_name: '宣纸水墨', chrome_mode: 'course', caption_style: 'editorial',
+      light: { canvas: '#F4EFE4', surface: 'rgba(250,246,237,0.88)', ink: '#1C1B18', muted: '#5C5850', faint: '#918B7F', line: 'rgba(28,27,24,0.16)', lineStrong: 'rgba(28,27,24,0.42)', stageBg: 'radial-gradient(840px 460px at 88% 84%, rgba(28,27,24,0.09), transparent 62%), radial-gradient(640px 380px at 14% 16%, rgba(168,42,42,0.05), transparent 58%), #F4EFE4' },
+      dark: { canvas: '#151513', surface: '#1F1E1B', ink: '#EFEAE0', muted: '#B5AEA2', faint: '#7D776C', line: 'rgba(239,234,224,0.18)', lineStrong: 'rgba(239,234,224,0.38)', stageBg: 'radial-gradient(860px 500px at 80% 80%, rgba(239,234,224,0.06), transparent 64%), #151513' },
+      radiusCard: '2px', radiusPill: '2px', shadowCard: 'none', borderless: true,
+    },
+    'cinema-film': {
+      id: 'cinema-film', name: '35mm 胶片电影风', short_name: '胶片电影', chrome_mode: 'minimal', caption_style: 'cinema',
+      light: { canvas: '#121316', surface: 'rgba(28,29,34,0.86)', ink: '#F3ECE0', muted: '#C2B9AA', faint: '#877F73', line: 'rgba(243,236,224,0.18)', lineStrong: 'rgba(234,179,98,0.44)', stageBg: 'radial-gradient(960px 560px at 22% 24%, rgba(234,158,72,0.16), transparent 62%), radial-gradient(880px 540px at 84% 78%, rgba(45,134,148,0.16), transparent 64%), #0F1012' },
+      dark: { canvas: '#0D0E10', surface: 'rgba(24,25,29,0.88)', ink: '#F4EDE2', muted: '#C4BBA9', faint: '#857D71', line: 'rgba(244,237,226,0.16)', lineStrong: 'rgba(234,179,98,0.42)', stageBg: 'radial-gradient(960px 560px at 22% 24%, rgba(234,158,72,0.18), transparent 62%), radial-gradient(880px 540px at 84% 78%, rgba(45,134,148,0.18), transparent 64%), #0C0D0F' },
+      radiusCard: '4px', radiusPill: '4px', shadowCard: '0 20px 50px rgba(0,0,0,0.45)', borderless: false,
+    },
+  };
+  const STYLE_ALIASES = {
+    'apple-keynote': 'apple-liquid-glass',
+    'swiss-editorial': 'editorial-print',
+    'studio-craft': 'hand-drawn',
+    'kinetic-bold': 'bold-poster',
+  };
+  const _registeredCustomStyles = new Set();
+
+  function _normalizeCustomStyle(raw) {
+    if (!raw || typeof raw !== 'object' || !raw.id) return null;
+    const baseId = STYLE_ALIASES[raw.base] || raw.base || 'editorial-print';
+    const base = BUILTIN_STYLE_PRESETS[baseId] || BUILTIN_STYLE_PRESETS['editorial-print'];
+    const mapTone = (t, fallback) => {
+      if (!t || typeof t !== 'object') return { ...fallback };
+      return {
+        ...fallback,
+        ...t,
+        lineStrong: t.lineStrong || t.line_strong || fallback.lineStrong,
+        stageBg: t.stageBg || t.stage_bg || t.canvas || fallback.stageBg,
+      };
+    };
+    return {
+      ...base,
+      ...raw,
+      id: String(raw.id).trim(),
+      base: base.id,
+      name: raw.name || raw.id,
+      short_name: raw.short_name || raw.name || raw.id,
+      light: mapTone(raw.light, base.light),
+      dark: mapTone(raw.dark, base.dark),
+      radiusCard: raw.radiusCard || raw.tokens?.radius_card || base.radiusCard,
+      radiusPill: raw.radiusPill || raw.tokens?.radius_pill || base.radiusPill,
+      shadowCard: raw.shadowCard || raw.tokens?.shadow_card || base.shadowCard,
+      custom: true,
+    };
+  }
+
+  function registerCustomStylePreset(raw) {
+    const spec = _normalizeCustomStyle(raw);
+    if (!spec) return null;
+    BUILTIN_STYLE_PRESETS[spec.id] = spec;
+    const styleElId = 'kg-custom-style-' + spec.id.replace(/[^a-z0-9_-]/gi, '_');
+    let styleEl = document.getElementById(styleElId);
+    if (spec.css || spec.fontDisplay || spec.accent) {
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = styleElId;
+        document.head.appendChild(styleEl);
+      }
+      const autoRules = [];
+      if (spec.fontDisplay) {
+        autoRules.push(`.dom-stage-layer[data-style-preset="${spec.id}"] [data-kind="headline"] { font-family: ${spec.fontDisplay} !important; }`);
+      }
+      if (spec.accent) {
+        autoRules.push(`.dom-stage-layer[data-style-preset="${spec.id}"] { --accent: ${spec.accent}; }`);
+      }
+      styleEl.textContent = autoRules.join('\n') + '\n' + String(spec.css || '');
+    }
+    if (spec.svgDefs && !_registeredCustomStyles.has('svg:' + spec.id)) {
+      const defs = document.querySelector('#kg-medium-defs defs');
+      if (defs) {
+        defs.insertAdjacentHTML('beforeend', String(spec.svgDefs));
+        _registeredCustomStyles.add('svg:' + spec.id);
+      }
+    }
+    _registeredCustomStyles.add(spec.id);
+    _appliedStyleKey = '';
+    return spec;
+  }
+  window.registerCustomStylePreset = registerCustomStylePreset;
+
+  let _activeStylePreset = BUILTIN_STYLE_PRESETS['editorial-print'];
+  let _appliedStyleKey = '';
+
+  function applyStylePreset(spec) {
+    const rawId = typeof spec === 'string' ? spec : spec?.id;
+    const mappedId = STYLE_ALIASES[rawId] || rawId;
+    const base = BUILTIN_STYLE_PRESETS[mappedId] || BUILTIN_STYLE_PRESETS['editorial-print'];
+    const resolved = (spec && typeof spec === 'object')
+      ? { ...base, ...spec, id: spec.id || base.id, base: spec.base || base.base || base.id }
+      : base;
+    const key = JSON.stringify([resolved.id, resolved.base, resolved.chrome_mode, resolved.caption_style, resolved.light?.canvas]);
+    if (key === _appliedStyleKey) return _activeStylePreset;
+    _appliedStyleKey = key;
+    _activeStylePreset = resolved;
+    window.__STYLE_PRESET__ = resolved;
+
+    const rs = document.documentElement.style;
+    rs.setProperty('--wm-radius', resolved.radiusCard || '14px');
+    rs.setProperty('--wm-pill-radius', resolved.radiusPill || '999px');
+    rs.setProperty('--wm-shadow', resolved.shadowCard || 'none');
+    rs.setProperty('--stage-light-bg', resolved.light?.stageBg || LIGHT_PAL.canvas);
+    rs.setProperty('--stage-dark-bg', resolved.dark?.stageBg || '#0A0A0C');
+    if (resolved.dark) {
+      rs.setProperty('--dark-canvas', resolved.dark.canvas);
+      rs.setProperty('--dark-surface', resolved.dark.surface);
+      rs.setProperty('--dark-surface-soft', resolved.dark.surface);
+      rs.setProperty('--dark-ink', resolved.dark.ink);
+      rs.setProperty('--dark-muted', resolved.dark.muted);
+      rs.setProperty('--dark-faint', resolved.dark.faint);
+      rs.setProperty('--dark-line', resolved.dark.line);
+      rs.setProperty('--dark-line-strong', resolved.dark.lineStrong);
+      DARK_PAL.canvas = resolved.dark.canvas;
+      DARK_PAL.surface = resolved.dark.surface;
+      DARK_PAL.ink = resolved.dark.ink;
+      DARK_PAL.muted = resolved.dark.muted;
+    }
+    if (resolved.light && !window.__COURSE_PAL_EXPLICIT_LIGHT__) {
+      rs.setProperty('--canvas', resolved.light.canvas);
+      rs.setProperty('--surface', resolved.light.surface);
+      rs.setProperty('--ink', resolved.light.ink);
+      rs.setProperty('--muted', resolved.light.muted);
+      rs.setProperty('--faint', resolved.light.faint);
+      rs.setProperty('--line', resolved.light.line);
+      rs.setProperty('--line-strong', resolved.light.lineStrong);
+      LIGHT_PAL.canvas = resolved.light.canvas;
+      LIGHT_PAL.surface = resolved.light.surface;
+      LIGHT_PAL.ink = resolved.light.ink;
+      LIGHT_PAL.muted = resolved.light.muted;
+    }
+    return _activeStylePreset;
+  }
+  window.applyStylePreset = applyStylePreset;
+  window.STYLE_PRESETS = BUILTIN_STYLE_PRESETS;
+
+  let _appliedPalKey = '';
+  function applyCoursePalette(rawPal) {
+    if (!rawPal || typeof rawPal !== 'object') return;
+    const key = JSON.stringify([rawPal.id, rawPal.canvas, rawPal.accent, rawPal.secondary, rawPal.ink]);
+    if (key === _appliedPalKey) return;
+    _appliedPalKey = key;
+
+    // 1. Update LIGHT_PAL in place (keeps PAL / window.__COURSE_PAL__ references live)
+    const keys = ['id', 'name', 'canvas', 'surface', 'ink', 'muted', 'faint', 'accent', 'secondary', 'stroke', 'line', 'lineStrong', 'error', 'soft', 'ok', 'gold'];
+    keys.forEach(k => { if (rawPal[k]) LIGHT_PAL[k] = rawPal[k]; });
+    if (rawPal.stroke && !rawPal.line) LIGHT_PAL.line = rawPal.stroke;
+    if (rawPal.stroke && !rawPal.lineStrong) LIGHT_PAL.lineStrong = _mixHex(rawPal.stroke, LIGHT_PAL.ink, 0.16);
+    if (rawPal.muted && !rawPal.faint) LIGHT_PAL.faint = _mixHex(rawPal.muted, LIGHT_PAL.canvas, 0.36);
+    LIGHT_PAL.accentBright = _mixHex(LIGHT_PAL.accent, '#FFFFFF', 0.22);
+
+    // 2. Clean matte neutral dark accents derived from the course's hue (NO AI blue-purple aurora!)
+    const darkAccent = _mixHex(LIGHT_PAL.accent, '#FFFFFF', 0.28);
+    const darkSecondary = _mixHex(LIGHT_PAL.secondary, '#FFFFFF', 0.28);
+    DARK_PAL.accent = darkAccent;
+    DARK_PAL.accentBright = _mixHex(darkAccent, '#FFFFFF', 0.18);
+    DARK_PAL.secondary = darkSecondary;
+    DARK_PAL.soft = _rgba(darkAccent, 0.15);
+
+    // 3. Push semantic color tokens into :root CSS variables
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--canvas', LIGHT_PAL.canvas);
+    rootStyle.setProperty('--surface', LIGHT_PAL.surface);
+    rootStyle.setProperty('--ink', LIGHT_PAL.ink);
+    rootStyle.setProperty('--muted', LIGHT_PAL.muted);
+    rootStyle.setProperty('--faint', LIGHT_PAL.faint);
+    rootStyle.setProperty('--accent', LIGHT_PAL.accent);
+    rootStyle.setProperty('--accent-soft', LIGHT_PAL.soft || _rgba(LIGHT_PAL.accent, 0.10));
+    rootStyle.setProperty('--secondary', LIGHT_PAL.secondary);
+    rootStyle.setProperty('--secondary-soft', _rgba(LIGHT_PAL.secondary, 0.10));
+    rootStyle.setProperty('--error', LIGHT_PAL.error);
+    rootStyle.setProperty('--error-soft', _rgba(LIGHT_PAL.error, 0.10));
+    rootStyle.setProperty('--line', LIGHT_PAL.line);
+    rootStyle.setProperty('--line-strong', LIGHT_PAL.lineStrong);
+    rootStyle.setProperty('--dark-accent', darkAccent);
+    rootStyle.setProperty('--dark-accent-soft', _rgba(darkAccent, 0.15));
+    rootStyle.setProperty('--dark-secondary', darkSecondary);
+    rootStyle.setProperty('--dark-secondary-soft', _rgba(darkSecondary, 0.15));
+  }
+  window.applyCoursePalette = applyCoursePalette;
+
+  const LOGO_IMG = new Image();
+  LOGO_IMG.src = '__LOGO_DATA_URI__';
+  window.__BRAND_LOGO_URI__ = '__LOGO_DATA_URI__';
+  const KG_ORIG = new Image();
+  KG_ORIG.src = '__KG_ORIG_DATA_URI__';
+  const ACTOR_IMAGES = { kg: LOGO_IMG, kgOriginal: KG_ORIG };
+
+  let AUDITOR = null;
+  window.initAudit = (auditOpts = {}) => {
+    AUDITOR = DS.createFrameAuditor({ captionTopY: 942, overlapTolerancePx2: 64, floatingMovePx: 10, ...(auditOpts || {}) });
+    return true;
+  };
+  window.finalizeAudit = () => (AUDITOR ? AUDITOR.finalize() : null);
+
+  function revealStyle(sT, at, dur = 0.42, dy = 18) {
+    if (sT < at) return 'opacity:0; transform:translateY(' + dy + 'px); pointer-events:none;';
+    const p = easeOutQuint(clamp((sT - at) / Math.max(0.08, dur)));
+    return `opacity:${p.toFixed(3)}; transform:translateY(${((1 - p) * dy).toFixed(1)}px);`;
+  }
+
+  function svgDraw(sT, at, dur = 0.55) {
+    return easeOutExpo(clamp((sT - at) / Math.max(0.08, dur)));
+  }
+
+  function getSceneSteps(lines, sceneId) {
+    const idx = DS.buildSceneIndex(lines);
+    const sc = idx.scenes.find(s => s.scene_id === sceneId);
+    const steps = {};
+    if (!sc) return steps;
+    sc.beatIndices.forEach((bi, i) => {
+      const ln = lines[bi];
+      const k = (ln.params && ln.params.step) || (i + 1);
+      steps[k] = {
+        start: Math.max(0, Number(ln.start) - sc.start),
+        speechStart: Math.max(0, Number(ln.speech_start ?? ln.start) - sc.start),
+        speechEnd: Math.max(0, Number(ln.speech_end ?? ln.end) - sc.start),
+        end: Math.max(0, Number(ln.end) - sc.start),
+        line: ln,
+      };
+    });
+    return steps;
+  }
+
+  // ---------------------------------------------------------------------
+  // Scene modules: each entry in SCENE_RENDERERS can be:
+  //   1) Function: (st, t, steps, env) => htmlString | void (classic v10)
+  //   2) Persistent lifecycle object (v11): { theme?: 'dark'|'light', mount(el, env), update(el, st, t, steps, env), unmount?(el) }
+  // ---------------------------------------------------------------------
+__SCENES_JS__
+
+  const CHAPTER_NAV_SPECS = __NAV_SPECS__;
+  const _navCache = new WeakMap();
+  function getNavSegments(data) {
+    let segs = _navCache.get(data.lines);
+    if (!segs) {
+      try {
+        segs = DS.buildNavSegments(data.lines, CHAPTER_NAV_SPECS, data.totalDuration);
+      } catch (e) {
+        segs = [];
+      }
+      _navCache.set(data.lines, segs);
+    }
+    return segs;
+  }
+
+  function activeSubtitle(subs, t) {
+    for (let i = 0; i < subs.length; i++) {
+      if (t >= subs[i].start && t <= subs[i].end) return subs[i].text;
+    }
+    return '';
+  }
+
+  // Track persistent scene mount per DOM container (supports dual stages during transitions)
+  const _mountedState = new WeakMap();
+
+  function resolveSceneTheme(renderer, st) {
+    if (renderer && typeof renderer === 'object' && renderer.theme) return renderer.theme;
+    if (typeof renderer === 'function' && renderer.theme) return renderer.theme;
+    if (st?.line?.params?.theme) return st.line.params.theme;
+    return 'light';
+  }
+
+  function renderSceneInto(container, frameIdx, t, data, opts = {}) {
+    if (Array.isArray(data?.customStylePresets)) {
+      for (const cs of data.customStylePresets) {
+        if (cs && cs.id && !_registeredCustomStyles.has(cs.id)) registerCustomStylePreset(cs);
+      }
+    }
+    applyCoursePalette(data?.epMeta?.pal || data?.epMeta?.palette || window.__COURSE_PAL_OVERRIDE__);
+    const st = DS.resolveTimeline(data.lines, t);
+    if (st && st.sceneDuration != null && st.sceneDur == null) st.sceneDur = st.sceneDuration;
+    st._frameIdx = frameIdx;
+    const steps = getSceneSteps(data.lines, st.sceneId);
+    const isStore = st.layoutKind === 'cinematic_store';
+    const renderer = SCENE_RENDERERS[st.sceneId] || null;
+    if (!renderer) {
+      container.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;background:#18181B;color:#FCA5A5;font-size:36px;font-weight:900;padding:48px;text-align:center;">❌ 场景渲染器缺失：${st.sceneId}（已阻止静默回退到其他场景以防音画错乱）</div>`;
+      return { st, isStore: false, hasHtmlStore: false, theme: 'dark', activePal: DARK_PAL, activeStyle: _activeStylePreset, chromeMode: 'none' };
+    }
+    const sceneStyleSpec = (renderer && renderer.stylePreset) || window.__STYLE_PRESET_OVERRIDE__ || st?.line?.params?.style_preset || data?.epMeta?.style_preset || 'editorial-print';
+    const activeStyle = applyStylePreset(sceneStyleSpec);
+    const chromeMode = (renderer && renderer.chromeMode) || st?.line?.params?.chrome_mode || data?.epMeta?.chrome_mode || activeStyle.chrome_mode || 'course';
+    const rawTheme = isStore ? 'light' : String(resolveSceneTheme(renderer, st) || 'light');
+    const inherentlyDarkStyle = activeStyle.id === 'chalkboard' || activeStyle.base === 'chalkboard' || activeStyle.id === 'cinema-film' || activeStyle.base === 'cinema-film';
+    const isDark = !isStore && (rawTheme === 'dark' || rawTheme.startsWith('dark-') || inherentlyDarkStyle);
+    const theme = isDark ? 'dark' : 'light';
+    const activePal = isDark ? DARK_PAL : LIGHT_PAL;
+
+    container.classList.toggle('store-mode', isStore);
+    container.classList.toggle('theme-dark', isDark);
+    container.dataset.stylePreset = activeStyle.id;
+    container.dataset.styleBase = activeStyle.base || activeStyle.id;
+
+    // Optional per-scene semantic dark tint (e.g. 'dark-red' warning / 'dark-gold' / 'dark-emerald')
+    const tintMap = {
+      'dark-red': '#FB7185',
+      'dark-gold': '#FBBF24',
+      'dark-emerald': '#34D399',
+    };
+    const tint = tintMap[rawTheme];
+    if (tint) {
+      container.style.setProperty('--accent', tint);
+      container.style.setProperty('--accent-soft', _rgba(tint, 0.14));
+    } else {
+      container.style.removeProperty('--accent');
+      container.style.removeProperty('--accent-soft');
+    }
+
+    if (opts.paintStore !== false) {
+      storeCanvas.style.display = isStore ? 'block' : 'none';
+      if (isStore) storeCtx.clearRect(0, 0, 1920, 1080);
+    }
+
+    const env = {
+      storeCtx, domStage: container, PAL: activePal, LIGHT_PAL, DARK_PAL, theme,
+      stylePreset: activeStyle, chromeMode,
+      CA, VM, DS, WM, ACTOR_IMAGES, revealStyle, svgDraw, AUDITOR,
+    };
+
+    const prevMount = _mountedState.get(container);
+    const isObjRenderer = renderer && typeof renderer === 'object' && typeof renderer.update === 'function';
+
+    if (isObjRenderer) {
+      if (!prevMount || prevMount.sceneId !== st.sceneId || prevMount.renderer !== renderer) {
+        if (prevMount && prevMount.renderer && typeof prevMount.renderer.unmount === 'function') {
+          try { prevMount.renderer.unmount(container); } catch {}
+        }
+        container.innerHTML = '';
+        if (typeof renderer.mount === 'function') renderer.mount(container, env);
+        _mountedState.set(container, { sceneId: st.sceneId, renderer });
+      }
+      renderer.update(container, st, t, steps, env);
+    } else if (typeof renderer === 'function') {
+      if (prevMount) {
+        if (prevMount.renderer && typeof prevMount.renderer.unmount === 'function') {
+          try { prevMount.renderer.unmount(container); } catch {}
+        }
+        _mountedState.delete(container);
+      }
+      const htmlOut = renderer(st, t, steps, env);
+      if (typeof htmlOut === 'string') container.innerHTML = htmlOut;
+    }
+
+    const hasHtmlStore = Boolean(container.querySelector('[data-wm-store-stage]'));
+    if (hasHtmlStore) {
+      container.classList.remove('store-mode');
+      if (opts.paintStore !== false) storeCanvas.style.display = 'none';
+      if (WM && typeof WM.hydrateStoreCanvases === 'function') {
+        WM.hydrateStoreCanvases(container, env, opts.skipAudit ? null : AUDITOR, opts);
+      }
+    }
+    const wantsTheater = hasHtmlStore || Boolean(renderer && renderer.theater) || Boolean(container.querySelector('.wm-theater-stage, [data-wm-theater="full"]'));
+    container.classList.toggle('stage-theater', wantsTheater);
+
+    return { st, isStore: isStore && !hasHtmlStore, hasHtmlStore, theme, activePal, activeStyle, chromeMode };
+  }
+
+  function isProgressBarEnabled(data) {
+    if (window.__SHOW_PROGRESS_BAR__ === false) return false;
+    if (window.__SHOW_PROGRESS_BAR__ === true) return true;
+    if (data?.epMeta?.show_progress_bar === false || data?.epMeta?.bottom_progress_bar === false) return false;
+    return true;
+  }
+
+  function resetStageStyles() {
+    domStage.style.display = 'flex';
+    domStage.style.background = '';
+    domStage.style.opacity = '1';
+    domStage.style.transform = 'none';
+    domStage.style.clipPath = 'none';
+    domStage.style.filter = 'none';
+    domStage.classList.remove('store-mode', 'theme-dark', 'stage-theater', 'bridge-transparent-bg', 'progress-bar-on');
+    Array.from(domStage.children).forEach(ch => { ch.style.opacity = ''; ch.style.transform = ''; });
+    domStage.querySelectorAll('[data-magic]').forEach(el => { el.style.visibility = ''; });
+    domStageIn.style.display = 'none';
+    domStageIn.style.background = '';
+    domStageIn.style.opacity = '1';
+    domStageIn.style.transform = 'none';
+    domStageIn.style.clipPath = 'none';
+    domStageIn.style.filter = 'none';
+    domStageIn.classList.remove('store-mode', 'theme-dark', 'stage-theater', 'bridge-transparent-bg', 'progress-bar-on');
+    Array.from(domStageIn.children).forEach(ch => { ch.style.opacity = ''; ch.style.transform = ''; });
+    domStageIn.querySelectorAll('[data-magic]').forEach(el => { el.style.visibility = ''; });
+    domMagicLayer.style.display = 'none';
+    domMagicLayer.classList.remove('theme-dark');
+    domMagicLayer.innerHTML = '';
+    chromeCanvas.style.display = 'block';
+    storeCanvas.style.display = 'none';
+    if (domProgressBar) domProgressBar.style.display = 'none';
+  }
+
+  function renderHtmlProgressBar(t, data, activeStyle, isDark, skipAudit) {
+    if (!domProgressBar || !isProgressBarEnabled(data)) {
+      if (domProgressBar) domProgressBar.style.display = 'none';
+      return null;
+    }
+    const segs = getNavSegments(data);
+    if (!segs.length || !WM || typeof WM.segmentedProgressBar !== 'function') {
+      domProgressBar.style.display = 'none';
+      return null;
+    }
+    const bar = WM.segmentedProgressBar(segs, t, { styleName: activeStyle.id });
+    if (!bar) {
+      domProgressBar.style.display = 'none';
+      return null;
+    }
+    domProgressBar.style.display = 'block';
+    domProgressBar.dataset.stylePreset = activeStyle.id;
+    domProgressBar.dataset.styleBase = activeStyle.base || activeStyle.id;
+    domProgressBar.classList.toggle('theme-dark', Boolean(isDark));
+    domProgressBar.innerHTML = bar.html;
+    if (AUDITOR && bar.navInfo && !skipAudit) AUDITOR.recordProgressBar(bar.navInfo);
+    return bar.navInfo;
+  }
+
+  function drawChromeLayer(t, data, activePal, skipAudit, meta = {}) {
+    chromeCtx.clearRect(0, 0, 1920, 1080);
+    const isDark = activePal === DARK_PAL;
+    const theme = isDark ? 'dark' : 'light';
+    const activeStyle = meta.activeStyle || _activeStylePreset;
+    const chromeMode = meta.chromeMode || data?.epMeta?.chrome_mode || activeStyle.chrome_mode || 'course';
+    const capStyle = data?.epMeta?.caption_style || activeStyle.caption_style || 'glass_pill';
+    const sub = activeSubtitle(data.subs || [], t);
+    const progressEnabled = isProgressBarEnabled(data);
+
+    if (chromeMode === 'none') {
+      if (domProgressBar) domProgressBar.style.display = 'none';
+      if (sub) VM.drawCleanCaption(chromeCtx, sub, 1004, { theme, style: capStyle, fontFamily: FONT });
+      return;
+    }
+
+    const navInfo = progressEnabled ? renderHtmlProgressBar(t, data, activeStyle, isDark, skipAudit) : null;
+    // BUG-004: Dynamically lift subtitle by 48px when bottom progress bar is enabled
+    const subY = progressEnabled ? (navInfo ? 948 : 956) : 996;
+
+    // v3.2: Persistent top-right brand logo with clean frosted pill backing & auto-clearance
+    if (data?.epMeta?.show_brand !== false && LOGO_IMG && LOGO_IMG.complete && LOGO_IMG.naturalWidth > 0) {
+      const logoH = 30;
+      const logoW = logoH * (LOGO_IMG.naturalWidth / LOGO_IMG.naturalHeight);
+      const padX = 14;
+      const padY = 8;
+      const boxW = logoW + padX * 2;
+      const boxH = logoH + padY * 2;
+      const boxX = 1920 - 36 - boxW;
+      const boxY = 24;
+      chromeCtx.save();
+      chromeCtx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.92)' : 'rgba(255, 255, 255, 0.84)';
+      chromeCtx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.35)' : 'rgba(15, 23, 42, 0.08)';
+      chromeCtx.lineWidth = 1.2;
+      chromeCtx.beginPath();
+      chromeCtx.roundRect(boxX, boxY, boxW, boxH, 12);
+      chromeCtx.fill();
+      chromeCtx.stroke();
+      chromeCtx.globalAlpha = 0.94;
+      chromeCtx.drawImage(LOGO_IMG, boxX + padX, boxY + padY, logoW, logoH);
+      chromeCtx.restore();
+    }
+
+    if (chromeMode === 'minimal') {
+      if (sub) VM.drawCleanCaption(chromeCtx, sub, subY, { theme, style: capStyle, fontFamily: FONT });
+      if (progressEnabled && !navInfo) {
+        const totalDur = Math.max(0.1, Number(data.totalDuration) || 1);
+        const frac = clamp(t / totalDur, 0, 1);
+        chromeCtx.save();
+        chromeCtx.fillStyle = isDark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.08)';
+        chromeCtx.fillRect(0, 1076, 1920, 4);
+        chromeCtx.fillStyle = activePal.accent || '#3B82F6';
+        chromeCtx.fillRect(0, 1076, Math.round(1920 * frac), 4);
+        chromeCtx.restore();
+      }
+      return;
+    }
+    if (sub) VM.drawCleanCaption(chromeCtx, sub, subY, { theme, style: capStyle, fontFamily: FONT });
+    if (progressEnabled && !navInfo) {
+      const fallbackNav = VM.drawSegmentedProgressBar(chromeCtx, getNavSegments(data), t, activePal, {
+        style: 'inline_pill', font: FONT,
+      });
+      if (AUDITOR && fallbackNav && !skipAudit) AUDITOR.recordProgressBar(fallbackNav);
+    }
+  }
+
+  window.renderFrame = (frameIdx, t, data, opts = {}) => {
+    resetStageStyles();
+    window.__ACTIVE_CAMERA_STATE__ = null;
+    const progressEnabled = isProgressBarEnabled(data);
+    domStage.classList.toggle('progress-bar-on', progressEnabled);
+    const stProbe = DS.resolveTimeline(data.lines, t);
+    const res = renderSceneInto(domStage, frameIdx, t, data, { paintStore: true, skipAudit: Boolean(opts.skipAudit) });
+    if (AUDITOR && !opts.skipAudit) {
+      const cam = window.__ACTIVE_CAMERA_STATE__ || DS.steadyCamera();
+      AUDITOR.beginFrame(frameIdx, t, stProbe, stProbe.layoutKind || 'kinetic_metaphor', cam);
+    }
+    if (WM && AUDITOR && !opts.skipAudit) {
+      // BUG-004: Shift caption safe zone up by 48px when bottom progress bar is enabled
+      const captionTopY = progressEnabled ? 894 : 942;
+      WM.auditDomOverflow(domStage, AUDITOR, { captionTopY });
+      if (typeof WM.auditDomScene === 'function') {
+        WM.auditDomScene(domStage, AUDITOR, { captionTopY });
+      }
+    }
+    drawChromeLayer(t, data, res.activePal, Boolean(opts.skipAudit), res);
+  };
+
+  // ---------------------------------------------------------------------
+  // v11.0.0 Dual-Stage DOM Bridge & Magic Move (FLIP) Engine
+  // ---------------------------------------------------------------------
+  window.renderDomBridge = (frameIdx, t, bridge, p, fps, data) => {
+    resetStageStyles();
+    const spec = bridge?.spec || {};
+    const type = String(spec.type || 'magic_move').toLowerCase();
+    const ep = WM.easeInOutCubic(clamp(p));
+    const auditSide = frameIdx < bridge.cutFrame ? 'A' : 'B';
+
+    const fA = Math.min(frameIdx, bridge.cutFrame - 1);
+    const tA = fA / fps;
+    const fB = bridge.freezeBFrame;
+    const tB = fB / fps;
+
+    // Canonical audit frame registration
+    if (AUDITOR) {
+      const stCanon = DS.resolveTimeline(data.lines, t);
+      AUDITOR.beginFrame(frameIdx, t, stCanon, stCanon.layoutKind || 'kinetic_metaphor', DS.steadyCamera());
+    }
+
+    // Render outgoing A into #dom-stage and incoming B into #dom-stage-in
+    const resA = renderSceneInto(domStage, fA, tA, data, { paintStore: true, skipAudit: auditSide !== 'A', skipBubbleAudit: frameIdx !== fA });
+    domStageIn.style.display = 'flex';
+    const resB = renderSceneInto(domStageIn, fB, tB, data, { paintStore: false, skipAudit: auditSide !== 'B', skipBubbleAudit: frameIdx !== fB });
+
+    if (WM && AUDITOR) {
+      const activeTarget = auditSide === 'A' ? domStage : domStageIn;
+      WM.auditDomOverflow(activeTarget, AUDITOR);
+      if (typeof WM.auditDomScene === 'function') WM.auditDomScene(activeTarget, AUDITOR);
+    }
+
+    const progressEnabled = isProgressBarEnabled(data);
+    domStage.classList.toggle('progress-bar-on', progressEnabled);
+    domStageIn.classList.toggle('progress-bar-on', progressEnabled);
+
+    if (type === 'unified_canvas_pan') {
+      // BUG-005: Seamless continuous canvas pan (no clearing, no fade-to-black, fixed HUD)
+      const dir = spec.dir === -1 ? -1 : 1;
+      const axis = String(spec.axis || 'x').toLowerCase();
+      if (axis === 'y') {
+        const dyOut = (-dir * ep * 1080).toFixed(1);
+        const dyIn = (dir * (1 - ep) * 1080).toFixed(1);
+        domStage.style.transform = `translate3d(0, ${dyOut}px, 0)`;
+        domStageIn.style.transform = `translate3d(0, ${dyIn}px, 0)`;
+      } else {
+        const dxOut = (-dir * ep * 1920).toFixed(1);
+        const dxIn = (dir * (1 - ep) * 1920).toFixed(1);
+        domStage.style.transform = `translate3d(${dxOut}px, 0, 0)`;
+        domStageIn.style.transform = `translate3d(${dxIn}px, 0, 0)`;
+      }
+      domStage.style.opacity = '1';
+      domStageIn.style.opacity = '1';
+    } else if (type === 'diagonal_wipe' || type === 'wipe') {
+      const dir = spec.dir === -1 ? -1 : 1;
+      const lead = clamp(ep * 124, 0, 124);
+      const trail = clamp(ep * 124 - 24, 0, 124);
+      domStageIn.style.clipPath = dir === 1
+        ? `polygon(0 0, ${lead.toFixed(2)}% 0, ${trail.toFixed(2)}% 100%, 0 100%)`
+        : `polygon(${(100 - trail).toFixed(2)}% 0, 100% 0, 100% 100%, ${(100 - lead).toFixed(2)}% 100%)`;
+      domStage.style.transform = `scale(${lerp(1, 0.975, ep).toFixed(4)})`;
+    } else if (type === 'push_slide' || type === 'slide' || type === 'paper_slide') {
+      const dir = spec.dir === -1 ? -1 : 1;
+      domStage.style.transform = `translateX(${(-dir * ep * 320).toFixed(1)}px) scale(${lerp(1, 0.93, ep).toFixed(4)})`;
+      domStage.style.opacity = lerp(1, 0.42, ep).toFixed(3);
+      domStageIn.style.transform = `translateX(${(dir * (1 - ep) * 1920).toFixed(1)}px)`;
+    } else if (type === 'depth_zoom' || type === 'zoom_through' || type === 'iris') {
+      domStage.style.transform = `scale(${lerp(1, 1.09, ep).toFixed(4)})`;
+      domStage.style.opacity = (1 - ep).toFixed(3);
+      domStageIn.style.transform = `scale(${lerp(0.91, 1, ep).toFixed(4)})`;
+      domStageIn.style.opacity = ep.toFixed(3);
+    } else if (type === 'glass_sweep') {
+      const pct = (ep * 100).toFixed(2);
+      domStageIn.style.clipPath = `inset(0 ${(100 - ep * 100).toFixed(2)}% 0 0)`;
+      domStage.style.opacity = lerp(1, 0.72, ep).toFixed(3);
+      domMagicLayer.style.display = 'block';
+      domMagicLayer.innerHTML = `<div style="position:absolute;top:0;bottom:0;left:calc(${pct}% - 70px);width:140px;background:linear-gradient(90deg, transparent, rgba(255,255,255,0.42), rgba(90,155,255,0.28), transparent);pointer-events:none;"></div>`;
+    } else {
+      // Magic Move 2.0 (v2.3.0): Apple Keynote-grade shared-element arc flight + anti-squash cross-morph
+      const epMagic = WM && typeof WM.easeAppleInOut === 'function' ? WM.easeAppleInOut(clamp(p)) : ep;
+      const nodesA = domStage.querySelectorAll('[data-magic]');
+      const mapA = new Map();
+      nodesA.forEach(el => {
+        const k = el.getAttribute('data-magic');
+        if (k) mapA.set(k, el);
+      });
+      const nodesB = domStageIn.querySelectorAll('[data-magic]');
+      const pairs = [];
+      nodesB.forEach(elB => {
+        const k = elB.getAttribute('data-magic');
+        if (k && mapA.has(k)) {
+          const elA = mapA.get(k);
+          const rA = elA.getBoundingClientRect();
+          const rB = elB.getBoundingClientRect();
+          if (rA.width > 4 && rA.height > 4 && rB.width > 4 && rB.height > 4) {
+            pairs.push({ key: k, elA, elB, rA, rB });
+          }
+        }
+      });
+
+      // Stage choreography: 0..40% outgoing non-shared recedes -> 6..94% shared morph-flies -> 52..100% incoming unfolds
+      domStage.style.opacity = '1';
+      domStageIn.style.opacity = '1';
+      domStageIn.classList.add('bridge-transparent-bg');
+      const opA = clamp(1 - epMagic / 0.40, 0, 1);
+      const opB = clamp((epMagic - 0.50) / 0.50, 0, 1);
+      Array.from(domStage.children).forEach(ch => {
+        ch.style.opacity = opA.toFixed(3);
+        ch.style.transform = `translate3d(0,${(-epMagic * 18).toFixed(1)}px,0) scale(${lerp(1, 0.975, epMagic).toFixed(4)})`;
+      });
+      Array.from(domStageIn.children).forEach(ch => {
+        ch.style.opacity = opB.toFixed(3);
+        ch.style.transform = `translate3d(0,${((1 - epMagic) * 20).toFixed(1)}px,0) scale(${lerp(0.975, 1, epMagic).toFixed(4)})`;
+      });
+
+      if (pairs.length > 0) {
+        domMagicLayer.style.display = 'block';
+        domMagicLayer.classList.toggle('theme-dark', (epMagic < 0.5 ? resA.theme : resB.theme) === 'dark');
+        domMagicLayer.innerHTML = '';
+        const layerRect = domMagicLayer.getBoundingClientRect();
+        const scaleX = (layerRect.width / 1920) || 1;
+        const scaleY = (layerRect.height / 1080) || 1;
+        const toStage = r => ({
+          left: (r.left - layerRect.left) / scaleX,
+          top: (r.top - layerRect.top) / scaleY,
+          width: r.width / scaleX,
+          height: r.height / scaleY,
+        });
+        const quadOf = sr => {
+          const cx = sr.left + sr.width * 0.5;
+          const cy = sr.top + sr.height * 0.5;
+          const v = cy < 320 ? 'top' : (cy > 640 ? 'bottom' : 'mid');
+          const h = cx < 640 ? 'left' : (cx > 1280 ? 'right' : 'center');
+          return `${v}_${h}`;
+        };
+        const bridgePairsTelemetry = [];
+        const parseRadius = el => {
+          const cs = window.getComputedStyle(el);
+          const v = parseFloat(cs.borderTopLeftRadius || '16');
+          return Number.isFinite(v) ? v : 16;
+        };
+
+        for (let idx = 0; idx < pairs.length; idx++) {
+          const { key, elA, elB } = pairs[idx];
+          const rA = toStage(pairs[idx].rA);
+          const rB = toStage(pairs[idx].rB);
+          bridgePairsTelemetry.push({
+            key,
+            areaA: Math.round(rA.width * rA.height),
+            areaB: Math.round(rB.width * rB.height),
+            wA: Math.round(rA.width), hA: Math.round(rA.height),
+            wB: Math.round(rB.width), hB: Math.round(rB.height),
+            textA: (elA.textContent || '').trim().slice(0, 48),
+            textB: (elB.textContent || '').trim().slice(0, 48),
+            quadA: quadOf(rA),
+            quadB: quadOf(rB),
+          });
+          const csA = window.getComputedStyle(elA);
+          const csB = window.getComputedStyle(elB);
+          const radA = parseRadius(elA);
+          const radB = parseRadius(elB);
+
+          elA.style.visibility = 'hidden';
+          elB.style.visibility = 'hidden';
+
+          // Subtle stagger for multiple shared elements + gentle parabolic arc & flight tilt
+          const localP = clamp((p - idx * 0.04) / Math.max(0.55, 1 - idx * 0.04));
+          const fp = WM && typeof WM.easeAppleInOut === 'function' ? WM.easeAppleInOut(localP) : epMagic;
+          const dx = rB.left - rA.left;
+          const dy = rB.top - rA.top;
+          const dist = Math.hypot(dx, dy);
+          const customArc = parseFloat(elB.getAttribute('data-magic-arc') || elA.getAttribute('data-magic-arc') || '');
+          const arcY = Number.isFinite(customArc) ? customArc : -Math.min(90, Math.max(18, dist * 0.12));
+          const u = 1 - fp;
+          const midX = (rA.left + rB.left) * 0.5;
+          const midY = (rA.top + rB.top) * 0.5 + arcY;
+          const curX = u * u * rA.left + 2 * u * fp * midX + fp * fp * rB.left;
+          const curY = u * u * rA.top + 2 * u * fp * midY + fp * fp * rB.top;
+          const curW = lerp(rA.width, rB.width, fp);
+          const curH = lerp(rA.height, rB.height, fp);
+          const curRad = lerp(radA, radB, fp);
+          const tilt = (dx < -30 ? -2.2 : (dx > 30 ? 2.2 : 0)) * Math.sin(fp * Math.PI);
+
+          const shell = document.createElement('div');
+          shell.className = 'wm-magic-shell';
+          shell.style.left = `${curX.toFixed(1)}px`;
+          shell.style.top = `${curY.toFixed(1)}px`;
+          shell.style.width = `${Math.max(2, curW).toFixed(1)}px`;
+          shell.style.height = `${Math.max(2, curH).toFixed(1)}px`;
+          shell.style.borderRadius = `${curRad.toFixed(1)}px`;
+          shell.style.boxShadow = '0 22px 54px rgba(15, 23, 42, 0.18)';
+          shell.style.transform = Math.abs(tilt) > 0.02 ? `rotate(${tilt.toFixed(2)}deg)` : 'none';
+          shell.style.background = fp < 0.5 ? csA.background : csB.background;
+          shell.style.border = fp < 0.5 ? csA.border : csB.border;
+
+          // Anti-squash dual cross-morph: strip inner clone borders/bg so shell owns crisp outline with zero double-border ghosting
+          const opFrom = clamp(1 - (fp - 0.30) / 0.24);
+          const opTo = clamp((fp - 0.46) / 0.24);
+
+          if (opFrom > 0.01) {
+            const cA = elA.cloneNode(true);
+            const uniA = Math.min(curW / Math.max(1, rA.width), curH / Math.max(1, rA.height));
+            cA.style.visibility = 'visible';
+            cA.style.position = 'absolute';
+            cA.style.left = `${((curW - rA.width * uniA) * 0.5).toFixed(1)}px`;
+            cA.style.top = `${((curH - rA.height * uniA) * 0.5).toFixed(1)}px`;
+            cA.style.width = `${rA.width.toFixed(1)}px`;
+            cA.style.height = `${rA.height.toFixed(1)}px`;
+            cA.style.margin = '0';
+            cA.style.border = 'none';
+            cA.style.background = 'transparent';
+            cA.style.boxShadow = 'none';
+            cA.style.transformOrigin = 'top left';
+            cA.style.transform = `scale(${uniA.toFixed(4)})`;
+            cA.style.opacity = opFrom.toFixed(3);
+            shell.appendChild(cA);
+          }
+
+          if (opTo > 0.01) {
+            const cB = elB.cloneNode(true);
+            const uniB = Math.min(curW / Math.max(1, rB.width), curH / Math.max(1, rB.height));
+            cB.style.visibility = 'visible';
+            cB.style.position = 'absolute';
+            cB.style.left = `${((curW - rB.width * uniB) * 0.5).toFixed(1)}px`;
+            cB.style.top = `${((curH - rB.height * uniB) * 0.5).toFixed(1)}px`;
+            cB.style.width = `${rB.width.toFixed(1)}px`;
+            cB.style.height = `${rB.height.toFixed(1)}px`;
+            cB.style.margin = '0';
+            cB.style.border = 'none';
+            cB.style.background = 'transparent';
+            cB.style.boxShadow = 'none';
+            cB.style.transformOrigin = 'top left';
+            cB.style.transform = `scale(${uniB.toFixed(4)})`;
+            cB.style.opacity = opTo.toFixed(3);
+            shell.appendChild(cB);
+          }
+
+          domMagicLayer.appendChild(shell);
+        }
+        window.__LAST_BRIDGE_TELEMETRY__ = {
+          type: 'magic_move',
+          from_scene_id: bridge?.from_scene_id || resA?.st?.sceneId || '',
+          to_scene_id: bridge?.to_scene_id || resB?.st?.sceneId || '',
+          pairs: bridgePairsTelemetry,
+        };
+      } else {
+        window.__LAST_BRIDGE_TELEMETRY__ = {
+          type: 'magic_move',
+          from_scene_id: bridge?.from_scene_id || resA?.st?.sceneId || '',
+          to_scene_id: bridge?.to_scene_id || resB?.st?.sceneId || '',
+          pairs: [],
+        };
+      }
+    }
+
+    const chromeRes = ep < 0.5 ? resA : resB;
+    drawChromeLayer(t, data, chromeRes.activePal, false, chromeRes);
+    return true;
+  };
+
+  window.__WAIT_FRAME_READY__ = async () => {
+    if (WM && typeof WM.syncMediaElements === 'function') {
+      await WM.syncMediaElements(document.body);
+    }
+    return true;
+  };
+
+  window.SCENE_RENDERERS = SCENE_RENDERERS;
+})();
+</script>
+</body>
+</html>

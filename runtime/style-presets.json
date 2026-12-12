@@ -1,0 +1,291 @@
+{
+  "schema": "course-style-presets/3",
+  "version": "2.1.0",
+  "default_course_style": "editorial-print",
+  "default_promo_style": "apple-liquid-glass",
+  "local_custom_styles_dir": "~/.local/share/kgxc-course/styles",
+  "presets": [
+    {
+      "id": "hand-drawn",
+      "name": "手绘素描风",
+      "short_name": "手绘素描",
+      "medium": "纸上钢笔素描与彩铅水彩笔记",
+      "tagline": "真实素描纸纤维肌理、微抖手绘钢笔线条、彩铅斜线排线阴影与荧光笔手涂高亮",
+      "best_for": ["知识科普", "新人通识", "复杂原理白板拆解", "轻松生动一线培训"],
+      "chrome_mode": "course",
+      "caption_style": "editorial",
+      "light": {
+        "canvas": "#FAF5EA",
+        "surface": "#FFFDF7",
+        "ink": "#221E1A",
+        "muted": "#5E564B",
+        "faint": "#8F8678",
+        "line": "rgba(34, 30, 26, 0.24)",
+        "line_strong": "rgba(34, 30, 26, 0.52)",
+        "stage_bg": "#FAF5EA"
+      },
+      "dark": {
+        "canvas": "#1C211E",
+        "surface": "#252B27",
+        "ink": "#F6F2E8",
+        "muted": "#C2BCAE",
+        "faint": "#8C877A",
+        "line": "rgba(246, 242, 232, 0.26)",
+        "line_strong": "rgba(246, 242, 232, 0.50)",
+        "stage_bg": "#1C211E"
+      },
+      "tokens": {
+        "radius_card": "6px",
+        "radius_pill": "999px",
+        "shadow_card": "4px 4px 0 rgba(34, 30, 26, 0.14)",
+        "sketch_filter": true
+      }
+    },
+    {
+      "id": "apple-liquid-glass",
+      "name": "苹果液态玻璃风",
+      "short_name": "液态玻璃",
+      "medium": "Apple Liquid Glass 光学折射与柔光景深",
+      "tagline": "流动光学背景场、真实液态毛玻璃折射层、顶部镜面高光折边与圆润胶囊透镜",
+      "best_for": ["产品发布", "旗舰宣传片", "战略宣贯", "高端品牌与软件演示"],
+      "chrome_mode": "minimal",
+      "caption_style": "cinema",
+      "light": {
+        "canvas": "#EEF2F8",
+        "surface": "rgba(255, 255, 255, 0.56)",
+        "ink": "#16181D",
+        "muted": "#525866",
+        "faint": "#868D9C",
+        "line": "rgba(255, 255, 255, 0.72)",
+        "line_strong": "rgba(22, 24, 29, 0.18)",
+        "stage_bg": "radial-gradient(960px 620px at 18% 20%, rgba(96, 165, 250, 0.30), transparent 62%), radial-gradient(880px 580px at 84% 78%, rgba(244, 114, 182, 0.24), transparent 64%), radial-gradient(740px 500px at 54% 48%, rgba(167, 243, 208, 0.26), transparent 65%), #EDF2F9"
+      },
+      "dark": {
+        "canvas": "#06080F",
+        "surface": "rgba(255, 255, 255, 0.10)",
+        "ink": "#F8FAFC",
+        "muted": "#C4CCDC",
+        "faint": "#8490A8",
+        "line": "rgba(255, 255, 255, 0.24)",
+        "line_strong": "rgba(255, 255, 255, 0.42)",
+        "stage_bg": "radial-gradient(920px 580px at 22% 24%, rgba(56, 189, 248, 0.34), transparent 60%), radial-gradient(860px 540px at 80% 76%, rgba(192, 132, 252, 0.28), transparent 62%), radial-gradient(640px 440px at 56% 36%, rgba(251, 113, 133, 0.18), transparent 64%), #05070D"
+      },
+      "tokens": {
+        "radius_card": "28px",
+        "radius_pill": "999px",
+        "shadow_card": "0 24px 60px rgba(0, 0, 0, 0.26), inset 0 1.5px 1px rgba(255, 255, 255, 0.55), inset 0 -1px 1px rgba(255, 255, 255, 0.18)",
+        "glass_blur": "28px"
+      }
+    },
+    {
+      "id": "editorial-print",
+      "name": "纯中文纸刊版画风",
+      "short_name": "纯中文纸刊",
+      "medium": "高克重艺术纸 × 纯中文宋体排印版画",
+      "tagline": "100% 纯中文零英文小字、经典宋体衬线、0px 刀切直角与无阴影纸面油墨图表",
+      "best_for": ["制度规则", "价格财务拆解", "方法论与管理课", "知识复盘"],
+      "chrome_mode": "course",
+      "caption_style": "editorial",
+      "light": {
+        "canvas": "#F5F1E8",
+        "surface": "#FAF8F2",
+        "ink": "#141413",
+        "muted": "#57554E",
+        "faint": "#8C8980",
+        "line": "rgba(20, 20, 19, 0.16)",
+        "line_strong": "rgba(20, 20, 19, 0.38)",
+        "stage_bg": "#F5F1E8"
+      },
+      "dark": {
+        "canvas": "#151412",
+        "surface": "#1E1C19",
+        "ink": "#F4EFE6",
+        "muted": "#ABA59A",
+        "faint": "#757067",
+        "line": "rgba(244, 239, 230, 0.16)",
+        "line_strong": "rgba(244, 239, 230, 0.34)",
+        "stage_bg": "#151412"
+      },
+      "tokens": {
+        "radius_card": "0px",
+        "radius_pill": "0px",
+        "shadow_card": "none"
+      }
+    },
+    {
+      "id": "bold-poster",
+      "name": "丝网版画海报风",
+      "short_name": "丝网海报",
+      "medium": "丝网印刷网点 × 粗黑轮廓与硬偏移投影",
+      "tagline": "印刷网点肌理、高反差大色块斜切、2.5px 粗黑描边与 6px 实心硬偏移阴影",
+      "best_for": ["开营大片", "活动宣发", "强观念冲击", "品牌升级片"],
+      "chrome_mode": "minimal",
+      "caption_style": "cinema",
+      "light": {
+        "canvas": "#F7F4EC",
+        "surface": "#FFFFFF",
+        "ink": "#111111",
+        "muted": "#444444",
+        "faint": "#767676",
+        "line": "rgba(17, 17, 17, 0.22)",
+        "line_strong": "#111111",
+        "stage_bg": "#F7F4EC"
+      },
+      "dark": {
+        "canvas": "#0B0B0D",
+        "surface": "#16161A",
+        "ink": "#FAFAFA",
+        "muted": "#B8B8C0",
+        "faint": "#7A7A85",
+        "line": "rgba(255, 255, 255, 0.24)",
+        "line_strong": "#FAFAFA",
+        "stage_bg": "#0B0B0D"
+      },
+      "tokens": {
+        "radius_card": "0px",
+        "radius_pill": "0px",
+        "shadow_card": "6px 6px 0 #111111"
+      }
+    },
+    {
+      "id": "watercolor",
+      "name": "水彩插画风",
+      "short_name": "水彩插画",
+      "medium": "冷压水彩纸 × 湿边晕染透明水色",
+      "tagline": "冷压水彩纸纹理、有机湿边晕染滤镜与柔和透明水色块，温暖通透",
+      "best_for": ["服务礼仪", "情绪管理", "企业文化", "客户沟通软技能"],
+      "chrome_mode": "course",
+      "caption_style": "editorial",
+      "light": {
+        "canvas": "#FBF7F0",
+        "surface": "rgba(255, 252, 247, 0.84)",
+        "ink": "#2B2630",
+        "muted": "#665E6E",
+        "faint": "#968E9E",
+        "line": "rgba(92, 78, 108, 0.18)",
+        "line_strong": "rgba(92, 78, 108, 0.36)",
+        "stage_bg": "radial-gradient(760px 460px at 14% 18%, rgba(251, 182, 168, 0.24), transparent 64%), radial-gradient(820px 520px at 88% 82%, rgba(167, 219, 216, 0.28), transparent 65%), radial-gradient(640px 420px at 56% 12%, rgba(253, 230, 178, 0.24), transparent 60%), #FBF7F0"
+      },
+      "dark": {
+        "canvas": "#1B1A22",
+        "surface": "rgba(38, 35, 48, 0.86)",
+        "ink": "#F6F1EA",
+        "muted": "#C8BFC8",
+        "faint": "#8F8694",
+        "line": "rgba(246, 241, 234, 0.18)",
+        "line_strong": "rgba(246, 241, 234, 0.36)",
+        "stage_bg": "radial-gradient(780px 460px at 18% 22%, rgba(190, 96, 118, 0.22), transparent 64%), radial-gradient(800px 500px at 84% 78%, rgba(72, 148, 152, 0.24), transparent 64%), #191821"
+      },
+      "tokens": {
+        "radius_card": "20px",
+        "radius_pill": "999px",
+        "shadow_card": "0 14px 32px rgba(72, 54, 88, 0.08)"
+      }
+    },
+    {
+      "id": "chalkboard",
+      "name": "粉笔黑板风",
+      "short_name": "粉笔黑板",
+      "medium": "深墨绿教室黑板 × 粉笔笔触与擦痕肌理",
+      "tagline": "墨绿炭黑板面颗粒、淡白粉笔擦痕底纹、粉笔手写公式与高亮圈注",
+      "best_for": ["定价算账", "逻辑推导", "方法拆解", "考试冲刺带练"],
+      "chrome_mode": "course",
+      "caption_style": "cinema",
+      "light": {
+        "canvas": "#182921",
+        "surface": "rgba(255, 255, 255, 0.06)",
+        "ink": "#F3F1E6",
+        "muted": "#C8D1C4",
+        "faint": "#8EA093",
+        "line": "rgba(243, 241, 230, 0.28)",
+        "line_strong": "rgba(243, 241, 230, 0.56)",
+        "stage_bg": "radial-gradient(960px 620px at 38% 36%, rgba(255, 255, 255, 0.07), transparent 66%), radial-gradient(720px 500px at 78% 72%, rgba(255, 255, 255, 0.04), transparent 62%), #182921"
+      },
+      "dark": {
+        "canvas": "#14221B",
+        "surface": "rgba(255, 255, 255, 0.06)",
+        "ink": "#F5F3E8",
+        "muted": "#C5D0C3",
+        "faint": "#889B8E",
+        "line": "rgba(245, 243, 232, 0.26)",
+        "line_strong": "rgba(245, 243, 232, 0.54)",
+        "stage_bg": "radial-gradient(960px 620px at 38% 36%, rgba(255, 255, 255, 0.06), transparent 66%), #14221B"
+      },
+      "tokens": {
+        "radius_card": "8px",
+        "radius_pill": "999px",
+        "shadow_card": "none"
+      }
+    },
+    {
+      "id": "ink-wash",
+      "name": "东方宣纸水墨风",
+      "short_name": "宣纸水墨",
+      "medium": "手工宣纸纤维 × 浓淡泼墨与朱砂印章",
+      "tagline": "米白宣纸肌理、水墨晕染笔触、朱砂方印点睛与纯中文宋体留白美学",
+      "best_for": ["领导力修炼", "品牌价值观", "管理心法", "国风主题特辑"],
+      "chrome_mode": "course",
+      "caption_style": "editorial",
+      "light": {
+        "canvas": "#F4EFE4",
+        "surface": "rgba(250, 246, 237, 0.88)",
+        "ink": "#1C1B18",
+        "muted": "#5C5850",
+        "faint": "#918B7F",
+        "line": "rgba(28, 27, 24, 0.16)",
+        "line_strong": "rgba(28, 27, 24, 0.42)",
+        "stage_bg": "radial-gradient(840px 460px at 88% 84%, rgba(28, 27, 24, 0.09), transparent 62%), radial-gradient(640px 380px at 14% 16%, rgba(168, 42, 42, 0.05), transparent 58%), #F4EFE4"
+      },
+      "dark": {
+        "canvas": "#151513",
+        "surface": "#1F1E1B",
+        "ink": "#EFEAE0",
+        "muted": "#B5AEA2",
+        "faint": "#7D776C",
+        "line": "rgba(239, 234, 224, 0.18)",
+        "line_strong": "rgba(239, 234, 224, 0.38)",
+        "stage_bg": "radial-gradient(860px 500px at 80% 80%, rgba(239, 234, 224, 0.06), transparent 64%), #151513"
+      },
+      "tokens": {
+        "radius_card": "2px",
+        "radius_pill": "2px",
+        "shadow_card": "none"
+      }
+    },
+    {
+      "id": "cinema-film",
+      "name": "35mm 胶片电影风",
+      "short_name": "胶片电影",
+      "medium": "35mm 电影胶片颗粒 × 暗房暖琥珀青灰调色",
+      "tagline": "细腻胶片银盐颗粒、暗房暖金/青灰光学晕光、宽银幕暗角与电影字幕观感",
+      "best_for": ["案例复盘", "门店故事", "品牌纪录片", "高质感宣传片"],
+      "chrome_mode": "minimal",
+      "caption_style": "cinema",
+      "light": {
+        "canvas": "#121316",
+        "surface": "rgba(28, 29, 34, 0.86)",
+        "ink": "#F3ECE0",
+        "muted": "#C2B9AA",
+        "faint": "#877F73",
+        "line": "rgba(243, 236, 224, 0.18)",
+        "line_strong": "rgba(234, 179, 98, 0.44)",
+        "stage_bg": "radial-gradient(960px 560px at 22% 24%, rgba(234, 158, 72, 0.16), transparent 62%), radial-gradient(880px 540px at 84% 78%, rgba(45, 134, 148, 0.16), transparent 64%), #0F1012"
+      },
+      "dark": {
+        "canvas": "#0D0E10",
+        "surface": "rgba(24, 25, 29, 0.88)",
+        "ink": "#F4EDE2",
+        "muted": "#C4BBA9",
+        "faint": "#857D71",
+        "line": "rgba(244, 237, 226, 0.16)",
+        "line_strong": "rgba(234, 179, 98, 0.42)",
+        "stage_bg": "radial-gradient(960px 560px at 22% 24%, rgba(234, 158, 72, 0.18), transparent 62%), radial-gradient(880px 540px at 84% 78%, rgba(45, 134, 148, 0.18), transparent 64%), #0C0D0F"
+      },
+      "tokens": {
+        "radius_card": "4px",
+        "radius_pill": "4px",
+        "shadow_card": "0 20px 50px rgba(0, 0, 0, 0.45)"
+      }
+    }
+  ]
+}

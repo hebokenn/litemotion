@@ -1,0 +1,25 @@
+{
+  "name": "litemotion",
+  "version": "0.1.0",
+  "description": "Zero-build HTML/SVG/JS programmatic motion video engine built for AI coding agents, featuring phrase-anchored audio sync and 1080p automated visual QA.",
+  "type": "module",
+  "bin": {
+    "litemotion": "./bin/litemotion.mjs"
+  },
+  "scripts": {
+    "demo": "node bin/litemotion.mjs build --scenes-dir examples/hello-litemotion/scenes --lines-json examples/hello-litemotion/lines.json --meta-json examples/hello-litemotion/meta.json --out-dir examples/hello-litemotion/dist --scenes SC01 --per-scene",
+    "demo:validate": "python3 validators/validate_script.py --lines examples/hello-litemotion/lines.json && python3 validators/validate_storyboard.py --spec examples/hello-litemotion/storyboard_spec_SC01.json --lines examples/hello-litemotion/lines.json"
+  },
+  "keywords": [
+    "video-engine",
+    "programmatic-video",
+    "motion-graphics",
+    "ai-agent",
+    "html-video",
+    "zero-build"
+  ],
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

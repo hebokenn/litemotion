@@ -1,0 +1,60 @@
+{
+  "scene_id": "SC01",
+  "episode_id": "HELLO",
+  "medium_mode": "M2",
+  "camera_plan": "2-station WM.cameraRig horizontal pan (4160px world) with continuous slow push-in",
+  "shots": [
+    {
+      "shot_id": "SC01-S1",
+      "beat_ids": ["hello_sc01_01"],
+      "duration_hint_sec": 7.5,
+      "layout_signature": "editorial-dual-borderless-spine",
+      "shell_mode": "open_stage",
+      "speaking_actors": [],
+      "media_assets": [],
+      "ai_video_prompt": "浅灰点阵开放舞台上，左上大号中文标题稳步入场，下方左右双列无框色条随旁白词点依次聚焦推近，展现零构建与一秒生成预览两大核心特性。",
+      "staging_and_coordinates": {
+        "bg": "#F4F6FA 点阵浅色开放舞台（1920x1080）",
+        "mg": "x=120..1800, y=404 双列无框竖脊结构，零圆角白盒卡片",
+        "fg": "x=120, y=164 主标题与高对比活跃聚焦项"
+      },
+      "entrances_and_exits": [
+        "零构建条目在 DS.phraseTime('零构建') 推焦高亮",
+        "一秒生成条目在 DS.phraseTime('一秒生成') 接力推焦，前项柔和回退"
+      ],
+      "camera_and_depth": "WM.cameraRig 从 x=960 缓推至 x=985（zoom 1.0→1.028），镜头尾段 0.55s appleInOut 横摇至第二站",
+      "disney_principles": [
+        "Anticipation（聚焦前轻缩放蓄力）",
+        "Follow Through（前项滞后淡回 0.85 透明度）",
+        "Slow In and Slow Out（appleInOut 摄影机缓动）"
+      ],
+      "transition_to_next": "WM.cameraRig 连续横移 2240px 至第二站，零硬切"
+    },
+    {
+      "shot_id": "SC01-S2",
+      "beat_ids": ["hello_sc01_02", "hello_sc01_03"],
+      "duration_hint_sec": 14.5,
+      "layout_signature": "horizontal-svg-flow-rail-with-qa-stamp",
+      "shell_mode": "open_stage",
+      "speaking_actors": [],
+      "media_assets": [],
+      "ai_video_prompt": "第二站开放画布中，横贯 1728px 的 SVG 能量光轨随词级卡点依次点亮词级卡点、连续摄影机、矢量光轨三节点，底部自动质检总线浮现并落章，尾拍平滑清场。",
+      "staging_and_coordinates": {
+        "bg": "#F4F6FA 连续水平画布 x=2240..4160",
+        "mg": "y=290 SVG 横向能量轨 + y=510 三列无框竖脊标注",
+        "fg": "y=734 底部自动质检总线与翠绿确认印章"
+      },
+      "entrances_and_exits": [
+        "三支柱节点按 DS.phraseTime('词级卡点'/'连续摄影机'/'矢量光轨') 依次流光点亮",
+        "质检总线在 DS.phraseTime('脚本门禁') 浮现，印章在 DS.phraseTime('开箱即用') 冲击落位，尾拍 outroClearStyle 清场"
+      ],
+      "camera_and_depth": "WM.cameraRig 在 x=3200→3225 持续微推（zoom 1.0→1.026），保持浅色视觉圣经通透感",
+      "disney_principles": [
+        "Staging（单焦点能量节点与底部总线分层引导）",
+        "Timing（DS.phraseTime 精确词级节拍）",
+        "Exaggeration（印章 stampImpactStyle 弹性落位）"
+      ],
+      "transition_to_next": "outroClearStyle 0.8s 优雅清场结束全片"
+    }
+  ]
+}

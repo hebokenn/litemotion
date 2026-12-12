@@ -1,0 +1,21 @@
+# Dependencies & runtime outputs
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Generated previews, renders, and QA artifacts
+dist/
+examples/*/dist/
+*.mp4
+*.mov
+*.wav
+*.png
+*.jpg
+!docs/**/*.png
+!docs/**/*.jpg
+qa_*.json
+director.html
+preview_*.html
+_effective_meta.json
+_aligned_lines.json
