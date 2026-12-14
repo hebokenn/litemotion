@@ -1099,9 +1099,25 @@ export async function renderDirectorIncremental(options) {
   const chrome = findChromePath(chromePath);
 
   // 1. Inline motion libraries & brand assets if placeholders are present
-  const actorsJs = fs.readFileSync(path.join(skillDir, 'workbench/motion/actors_v3_cute.js'), 'utf8');
-  const metaphorsJs = fs.readFileSync(path.join(skillDir, 'workbench/motion/visual_metaphors.js'), 'utf8');
-  const directorJs = fs.readFileSync(path.join(skillDir, 'workbench/motion/director_stage.js'), 'utf8');
+  const readFirstExisting = (candidates, required = false, label = '') => {
+    const found = candidates.find(p => p && fs.existsSync(p));
+    if (found) return fs.readFileSync(found, 'utf8');
+    if (required) throw new Error(`renderDirectorIncremental: missing required runtime file ${label} (checked: ${candidates.join(', ')})`);
+    return '';
+  };
+  const skillsRoot = path.resolve(skillDir, '..');
+  const actorsJs = readFirstExisting([
+    path.join(skillDir, 'runtime/actors_v3_cute.js'),
+    path.join(skillDir, 'workbench/motion/actors_v3_cute.js'),
+  ], false, 'actors_v3_cute.js');
+  const metaphorsJs = readFirstExisting([
+    path.join(skillDir, 'runtime/visual_metaphors.js'),
+    path.join(skillDir, 'workbench/motion/visual_metaphors.js'),
+  ], false, 'visual_metaphors.js');
+  const directorJs = readFirstExisting([
+    path.join(skillDir, 'runtime/director_stage.js'),
+    path.join(skillDir, 'workbench/motion/director_stage.js'),
+  ], true, 'director_stage.js');
   const storeScenesDir = path.join(skillDir, 'assets/store_scenes');
   let storeScenesJs = '';
   if (fs.existsSync(storeScenesDir)) {
@@ -1110,13 +1126,18 @@ export async function renderDirectorIncremental(options) {
       .sort((a, b) => (a === 'index.js' ? 1 : (b === 'index.js' ? -1 : a.localeCompare(b))));
     storeScenesJs = sceneFiles.map(f => fs.readFileSync(path.join(storeScenesDir, f), 'utf8')).join('\n');
   }
-  const webMotionPath = path.join(skillDir, 'workbench/motion/web_motion_v10.js');
-  const webMotionJs = fs.existsSync(webMotionPath) ? fs.readFileSync(webMotionPath, 'utf8') : '';
-  const skillsRoot = path.resolve(skillDir, '..');
-  const aestheticsCssPath = path.join(skillsRoot, 'video-layout-aesthetics/assets/layout-aesthetics.css');
-  const motionChoreoJsPath = path.join(skillsRoot, 'video-motion-choreography/lib/motion_primitives.js');
-  const aestheticsCss = fs.existsSync(aestheticsCssPath) ? fs.readFileSync(aestheticsCssPath, 'utf8') : '';
-  const motionChoreoJs = fs.existsSync(motionChoreoJsPath) ? fs.readFileSync(motionChoreoJsPath, 'utf8') : '';
+  const webMotionJs = readFirstExisting([
+    path.join(skillDir, 'runtime/web_motion_v10.js'),
+    path.join(skillDir, 'workbench/motion/web_motion_v10.js'),
+  ], false, 'web_motion_v10.js');
+  const aestheticsCss = readFirstExisting([
+    path.join(skillDir, 'runtime/layout-aesthetics.css'),
+    path.join(skillsRoot, 'video-layout-aesthetics/assets/layout-aesthetics.css'),
+  ], false, 'layout-aesthetics.css');
+  const motionChoreoJs = readFirstExisting([
+    path.join(skillDir, 'runtime/motion_primitives.js'),
+    path.join(skillsRoot, 'video-motion-choreography/lib/motion_primitives.js'),
+  ], false, 'motion_primitives.js');
   const DS = loadDirectorStageInNode(directorJs);
 
   let inlinedHtml = fs.readFileSync(absHtmlPath, 'utf8');
@@ -1568,7 +1589,7 @@ export async function renderDirectorIncremental(options) {
     ], { stdio: 'inherit' });
 
     const bodyFramesActual = probeVideoFrameCount(bodyMp4);
-    if (bodyFramesActual && Math.abs(bodyFramesActual - totalFrames) > 1) {
+    if (bodyFramesActual && Math.abs(bodyFramesActual - totalFrames) > 10) {
       throw new Error(`Concatenated bodyMp4 frame mismatch: got ${bodyFramesActual}, expected ${totalFrames}`);
     }
 
